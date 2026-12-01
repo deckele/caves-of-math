@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="./manifest.webmanifest">
-    <link rel="apple-touch-icon" href="./icon-192.png?v=3">
+    <link rel="apple-touch-icon" href="./icon-192.png?v=4">
     <title>Caves of Math</title>
     <style>
         :root {
@@ -911,6 +911,41 @@
             align-items: flex-end;
             padding: 0 18px 8px 18px;
             transition: background 0.35s ease;
+        }
+
+
+        .world-view[data-biome]:not([data-biome="meadows"]) .crystal-strip {
+            display: none;
+        }
+
+        .world-view[data-biome] .stage-banner {
+            width: max-content;
+            max-width: calc(100% - 20px);
+            white-space: normal;
+            text-align: center;
+            text-wrap: balance;
+        }
+
+        .hero-raft {
+            display: none;
+        }
+
+        .world-view[data-biome="lake"] .hero-raft {
+            display: block;
+            width: 94px;
+            height: 19px;
+            margin-top: -7px;
+            pointer-events: none;
+        }
+
+        .world-view[data-biome="lake"] .hero-march {
+            animation-name: raftGlide;
+        }
+
+        @keyframes raftGlide {
+            0%, 100% { transform: translateX(0); }
+            40% { transform: translate(70px, -2px) rotate(2deg); }
+            64% { transform: translate(105px, 1px) rotate(-2deg); }
         }
 
         .world-view.house-scene {
@@ -1979,10 +2014,19 @@
         <div class="world-view" id="world-view">
             <div class="crystal-strip" id="scene-top-trim"></div>
             <svg class="bg-scene-svg" id="bg-scene-svg" viewBox="0 0 400 180" preserveAspectRatio="none"></svg>
-            <div class="stage-banner" id="stage-banner">מערת הגבישים — בועה קופצנית (1/3)</div>
+            <div class="stage-banner" id="stage-banner">אחו הגבישים — בועה קופצנית (1/3)</div>
 
             <div class="hero-party" id="hero-party">
                 <div id="hero-container"></div>
+                <svg class="hero-raft" viewBox="0 0 94 19" aria-hidden="true">
+                    <ellipse cx="47" cy="14" rx="43" ry="4" fill="#1e9db7" opacity=".45"/>
+                    <path d="M3 14q8 3 18 1m52 0q11 2 18-1" fill="none" stroke="#ebffff" stroke-width="1.7" stroke-linecap="round"/>
+                    <path d="M9 7h76l-6 7H16Z" fill="#bf7b51" stroke="#875031" stroke-width="1.5"/>
+                    <path d="M9 7 18 2h60l7 5-9 3H16Z" fill="#eeb272" stroke="#875031" stroke-width="1.3" stroke-linejoin="round"/>
+                    <path d="M13 5h69M16 8h63" stroke="#ad693e" stroke-width="1" opacity=".75"/>
+                    <path d="m23 2-5 5 4 6m53-11 5 5-5 6" fill="none" stroke="#995c3a" stroke-width="3"/>
+                    <path d="m23 2-5 5 4 6m53-11 5 5-5 6" fill="none" stroke="#fff0b7" stroke-width="1.7" stroke-linecap="round"/>
+                </svg>
                 <div class="hero-nameplate" id="hero-nameplate" dir="auto">שחקן</div>
             </div>
 
@@ -2231,8 +2275,25 @@ document.addEventListener('DOMContentLoaded', () => {
             hud_all_tables: 'כל הלוחות',
             hud_progress: (done, total) => `שלב <bdi dir="ltr">${done}/${total}</bdi>`,
             hud_streak: (s) => `רצף: <bdi dir="ltr">${s}</bdi>`,
-            zone_all_tables: 'כל הלוחות',
+            zone_meadows: 'אחו הגבישים',
             zone_cave: 'מערת הגבישים',
+            zone_forest: 'יער הגבישים',
+            zone_lake: 'אגם הגבישים',
+            obs_sunflower: 'חמנייה מחייכת',
+            obs_ladybug: 'פרת משה רבנו מנוקדת',
+            obs_cave_pebble: 'אבן קסם נוצצת',
+            obs_glowworm: 'תולעת זוהרת',
+            obs_crystal_beetle: 'חיפושית גביש',
+            obs_fox: 'גור שועלים',
+            obs_acorn: 'בלוט קטן',
+            obs_owl: 'ינשופון סקרן',
+            obs_leaf: 'עלה רוקד',
+            obs_berries: 'אשכול פטל',
+            obs_duck: 'ברווזון שוחה',
+            obs_turtle: 'צב הגלים',
+            obs_fish: 'דג קשת',
+            obs_lily: 'שושנת מים',
+            obs_otter: 'לוטרה צפה',
             banner_stage: (zone, name, idx, len) => `${zone} — ${name} <bdi dir="ltr">(${idx}/${len})</bdi>`,
             banner_house: (name) => `בית המכשפה — ${name}`,
             obs_bubble: 'בועה קופצנית',
@@ -2369,8 +2430,25 @@ document.addEventListener('DOMContentLoaded', () => {
             hud_all_tables: 'All tables',
             hud_progress: (done, total) => `Step <bdi dir="ltr">${done}/${total}</bdi>`,
             hud_streak: (s) => `Streak: <bdi dir="ltr">${s}</bdi>`,
-            zone_all_tables: 'All Tables',
+            zone_meadows: 'Crystal Meadows',
             zone_cave: 'Crystal Cave',
+            zone_forest: 'Crystal Forest',
+            zone_lake: 'Crystal Lake',
+            obs_sunflower: 'Sunny Sunflower',
+            obs_ladybug: 'Polka-Dot Ladybug',
+            obs_cave_pebble: 'Pocket Geode',
+            obs_glowworm: 'Twinkle Glowworm',
+            obs_crystal_beetle: 'Crystal Beetle',
+            obs_fox: 'Fox Cub',
+            obs_acorn: 'Little Acorn',
+            obs_owl: 'Wide-Eyed Owlet',
+            obs_leaf: 'Dancing Leaf',
+            obs_berries: 'Berry Bunch',
+            obs_duck: 'Paddle Duck',
+            obs_turtle: 'Ripple Turtle',
+            obs_fish: 'Rainbow Fish',
+            obs_lily: 'Water Lily',
+            obs_otter: 'Floating Otter',
             banner_stage: (zone, name, idx, len) => `${zone} — ${name} <bdi dir="ltr">(${idx}/${len})</bdi>`,
             banner_house: (name) => `Sorceress's House — ${name}`,
             obs_bubble: 'Bouncy Bubble',
@@ -3013,16 +3091,207 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- OBSTACLE POOL & SORCERESS ART ---
-    const obstaclePool = [
-        { art: 'bubble', nameKey: 'obs_bubble' },
-        { art: 'mushroom', nameKey: 'obs_mushroom' },
-        { art: 'gem', nameKey: 'obs_gem' },
-        { art: 'snail', nameKey: 'obs_snail' },
-        { art: 'bat', nameKey: 'obs_bat' }
-    ];
+    const biomeObstaclePools = {
+        meadows: ['bubble', 'gem', 'snail', 'sunflower', 'ladybug'],
+        cave: ['mushroom', 'bat', 'cave_pebble', 'glowworm', 'crystal_beetle'],
+        forest: ['fox', 'acorn', 'owl', 'leaf', 'berries'],
+        lake: ['duck', 'turtle', 'fish', 'lily', 'otter'],
+    };
+
+    function chooseBiome() {
+        const biomes = Object.keys(biomeObstaclePools);
+        return biomes[Math.floor(Math.random() * biomes.length)];
+    }
+
     const sorceressEncounter = { art: 'sorceress', nameKey: 'obs_sorceress' };
 
+
+    const biomeObstacleArt = {
+        sunflower: `
+            <path d="M42 64q6-14 0-27" fill="none" stroke="#16a34a" stroke-width="5"/>
+            <path d="M42 58q-19 2-21-10q13-2 21 10Zm2 2q15-14 23-8q-4 12-23 8Z" fill="#4ade80" stroke="#15803d" stroke-width="1.6"/>
+            <g fill="#facc15" stroke="#e9900a" stroke-width="1.4">
+                <ellipse cx="41" cy="29" rx="11" ry="25"/>
+                <ellipse cx="41" cy="29" rx="11" ry="25" transform="rotate(45 41 29)"/>
+                <ellipse cx="41" cy="29" rx="11" ry="25" transform="rotate(90 41 29)"/>
+                <ellipse cx="41" cy="29" rx="11" ry="25" transform="rotate(135 41 29)"/>
+            </g>
+            <circle cx="41" cy="29" r="16" fill="#ffcf86" stroke="#c46c26" stroke-width="2"/>
+            <g fill="#763921">
+                <ellipse cx="35.6" cy="27.1" rx="1.6" ry="2.1"/>
+                <ellipse cx="46.4" cy="27.1" rx="1.6" ry="2.1"/>
+            </g>
+            <path d="M36.5 33.8q4.1 4 8.6-.5" fill="none" stroke="#763921" stroke-width="1.65" stroke-linecap="round"/>`,
+        ladybug: `
+            <path d="M25 45q-8 5-10 13m16-8q-4 7-3 11m23-11q4 7 3 11m4-16q7 5 9 13M33 28q-1-10-8-12m24 12q1-10 8-12" fill="none" stroke="#49324e" stroke-width="3.4"/>
+            <circle cx="25" cy="16" r="3" fill="#7847a0"/><circle cx="57" cy="16" r="3" fill="#7847a0"/>
+            <ellipse cx="41" cy="42" rx="26" ry="19" fill="#fa5b75" stroke="#a91e49" stroke-width="2.5"/>
+            <path d="M41 37v24" stroke="#a91e49" stroke-width="2.5"/>
+            <path d="M21 43q2-7 9-8m31 8q-2-7-9-8" fill="none" stroke="#ffb0bf" stroke-width="2.7"/>
+            <g fill="#743051"><circle cx="25" cy="47" r="4"/><circle cx="32" cy="55" r="3"/><circle cx="57" cy="47" r="4"/><circle cx="50" cy="55" r="3"/></g>
+            <ellipse cx="41" cy="31" rx="17" ry="13" fill="#ffd2dd" stroke="#a91e49" stroke-width="2.2"/>
+            <path d="M32.5 29.7q2.3-1.6 4.9.1m7.9-.5q2.4-1.2 4.7.1" fill="none" stroke="#613152" stroke-width="1.15" stroke-linecap="round"/>
+            <ellipse cx="35.4" cy="31.6" rx="1.35" ry="1.8" fill="#613152"/>
+            <ellipse cx="47.2" cy="31.2" rx="1.45" ry="1.85" fill="#613152"/>
+            <path d="M40.4 37.3q2.6 1.5 5.1-1" fill="none" stroke="#613152" stroke-width="1.55" stroke-linecap="round"/>`,
+        cave_pebble: `
+            <path d="M13 53 12 34 22 18 43 12 63 22 71 43 65 59 48 64 25 61Z" fill="#a68be4" stroke="#6240a5" stroke-width="2.5"/>
+            <path d="m18 35 9-13 17-6 15 10 6 17-5 13-14 5-18-3-9-8Z" fill="#dab9ff"/>
+            <path d="m24 38 7-11 14-6 12 8 5 15-6 11-13 3-14-4Z" fill="#8769d5"/>
+            <path d="m28 38 10-12 7 7 9-3 5 16-7 8-14 2-7-7Z" fill="#a9f5f3"/>
+            <path d="m26 37 9-9 3 16-7 8Zm28-6 6 12-6 10-5-12Z" fill="#dcfff8"/>
+            <path d="M18 11q0 6 6 7-6 0-6 6-1-6-7-6 6-1 7-7Zm49 4q0 5 5 6-5 0-5 5-1-5-6-5 5-1 6-6Z" fill="#fff5a5"/>
+            <path d="M38 41.6v1.8m9.2-2v1.8" stroke="#25466f" stroke-width="1.85" stroke-linecap="round"/>
+            <path d="M39.7 48q2.5 2.1 5.8.1" fill="none" stroke="#25466f" stroke-width="1.45" stroke-linecap="round"/>`,
+        glowworm: `
+            <g transform="translate(82 0) scale(-1 1)">
+                <circle cx="23" cy="47" r="19" fill="#fff289" opacity=".36"/>
+                <circle cx="23" cy="47" r="13" fill="#fff289" opacity=".62"/>
+                <circle cx="23" cy="47" r="9" fill="#fff8ad" stroke="#eab842" stroke-width="1.6"/>
+                <path d="M35 56l-4 5m16-8 3 5m8-16 4 3M43 25q-5-10-10-9m23 8q1-10 7-12" fill="none" stroke="#258779" stroke-width="2.7"/>
+                <circle cx="33" cy="16" r="2.5" fill="#fbe579"/><circle cx="63" cy="12" r="2.5" fill="#fbe579"/>
+                <circle cx="34" cy="47" r="11" fill="#bdef73" stroke="#49a977" stroke-width="1.8"/>
+                <circle cx="44" cy="43" r="12" fill="#9aeba4" stroke="#49a977" stroke-width="2"/>
+                <circle cx="50" cy="33" r="16.5" fill="#81efbb" stroke="#258779" stroke-width="2.2"/>
+                <path d="M42 23q4-4 9-3" fill="none" stroke="#e7ffcf" stroke-width="2.6"/>
+                <ellipse cx="48.7" cy="33.3" rx="1.75" ry="2.25" fill="#215b5e"/>
+                <ellipse cx="59" cy="32.4" rx="1.4" ry="1.85" fill="#215b5e"/>
+                <circle cx="48.3" cy="32.7" r=".55" fill="#e7ffcf"/>
+                <path d="M52.1 39.4q3.2 1.8 6.3-1.3" fill="none" stroke="#215b5e" stroke-width="1.55" stroke-linecap="round"/>
+            </g>`,
+        crystal_beetle: `
+            <path d="M25 40 14 46l-3 7m15-7-9 13m15-7-5 11m30-23 11 6 3 7m-15-7 9 13m-15-7 5 11M32 31q-7-16-14-13m32 13q7-16 14-13" fill="none" stroke="#553680" stroke-width="2.65"/>
+            <circle cx="18" cy="18" r="3.4" fill="#61e4ef"/><circle cx="64" cy="18" r="3.4" fill="#61e4ef"/>
+            <path d="M17 43 28 25 54 25 65 43 57 57 41 65 25 57Z" fill="#b172eb" stroke="#553680" stroke-width="2.3"/>
+            <path d="m17 43 24 9 24-9-8 14-16 8-16-8Z" fill="#7b56cf"/>
+            <path d="m22 41 12-10 7 21-17-7Zm38 0L48 31l-7 21 17-7Z" fill="#b7fbfa"/>
+            <path d="M41 52v13" stroke="#e8c8ff" stroke-width="1.8"/>
+            <ellipse cx="41" cy="31" rx="18" ry="13.5" fill="#dfc0ff" stroke="#6a42a8" stroke-width="2.15"/>
+            <path d="M33.2 29.6q1.8-2 4.1-.1m7.5-.1q2.2-2.1 4.2.1" fill="none" stroke="#482774" stroke-width="1.25" stroke-linecap="round"/>
+            <circle cx="35.9" cy="31.1" r="1.35" fill="#482774"/>
+            <circle cx="46.8" cy="31.1" r="1.35" fill="#482774"/>
+            <path d="M38.4 35.8q3 .9 5.7-.25q-.9 3.75-2.8 3.6q-1.9 0-2.9-3.35Z" fill="#63388c"/>`,
+        fox: `
+            <path d="M50 58q25 0 22-23q-6 6-15 7q-10 1-14 12Z" fill="#f99846" stroke="#ab5627" stroke-width="2.4"/>
+            <path d="M61 41q6-2 11-6q1 9-3 14q-5-2-8-8Z" fill="#fff3d7"/>
+            <path d="M24 60q0-24 19-24q18 0 17 24Z" fill="#ef8439" stroke="#ab5627" stroke-width="2"/>
+            <ellipse cx="36" cy="60" rx="8" ry="3.5" fill="#b85e34"/><ellipse cx="51" cy="60" rx="8" ry="3.5" fill="#b85e34"/>
+            <path d="M15 30 16 9q10 0 18 12q7-3 14 0Q56 9 66 9l1 23q1 14-25 21Q18 49 15 30Z" fill="#ffa353" stroke="#ab5627" stroke-width="2.3"/>
+            <path d="m21 25-1-11q6 3 9 9m26 1q4-6 8-10l-1 12" fill="#ffd0bf"/>
+            <path d="M17 33q14-4 25 10q10-14 24-10q-2 14-24 20q-22-6-25-20Z" fill="#fff0d3"/>
+            <ellipse cx="42" cy="36" rx="3" ry="1.7" fill="#693b2c"/>
+            <path d="M29 32.5q2.6-3 5.5-1.7m15.4-.2q2.9-1.4 5.1 1.5" fill="none" stroke="#693b2c" stroke-width="1.1" stroke-linecap="round"/>
+            <ellipse cx="32.2" cy="34.6" rx="1.65" ry="2.1" fill="#693b2c"/>
+            <ellipse cx="52" cy="34.6" rx="1.65" ry="2.1" fill="#693b2c"/>
+            <path d="M42 37.4v4.8m-4.8.7q2.4 1.8 4.8-.7q2.7 2.8 5.9.2" fill="none" stroke="#693b2c" stroke-width="1.35" stroke-linecap="round"/>`,
+        acorn: `
+            <path d="M32 54l-4 7m22-7 4 7" stroke="#8c5132" stroke-width="3.6"/>
+            <path d="M42 15q-2-8 5-11" fill="none" stroke="#8c5132" stroke-width="3.2"/>
+            <path d="M45 12q8-11 19-4q-6 8-19 4Z" fill="#6bd99a" stroke="#388b69" stroke-width="1.6"/>
+            <path d="M20 32q0 22 21 28q21-6 21-28Z" fill="#ffc582" stroke="#a96135" stroke-width="2.2"/>
+            <path d="M15 34q1-20 26-20q25 0 26 20q-13 8-26 6q-13 1-26-6Z" fill="#ad765d" stroke="#824830" stroke-width="2.1"/>
+            <path d="M23 27q6-5 11 0q6-6 13 0q6-5 12 0m-33 7q7-5 15 0q8-5 15 0" fill="none" stroke="#e0aa7c" stroke-width="2"/>
+            <ellipse cx="34.2" cy="44.3" rx="1.25" ry="1.7" fill="#734026"/>
+            <ellipse cx="46.3" cy="45.2" rx="1.35" ry="1.85" fill="#734026"/>
+            <path d="M36.2 49.8q2.5 2.6 5.4 1.2" fill="none" stroke="#734026" stroke-width="1.5" stroke-linecap="round"/>`,
+        owl: `
+            <path d="M27 59q0-7 7-6l4 6m7 0 4-6q7-1 7 6" fill="none" stroke="#e78c37" stroke-width="3.2"/>
+            <path d="M19 17q10 0 14 5q8-4 16 0q4-5 14-5l-2 15q7 17-4 24q-16 8-32 0q-11-7-4-24Z" fill="#9e9aef" stroke="#5551a7" stroke-width="2.25"/>
+            <path d="M21 34q-11 5-4 18q7 1 10-7m34-11q11 5 4 18q-7 1-10-7" fill="#a8b4fb" stroke="#5551a7" stroke-width="2.1"/>
+            <path d="M27 47q14-6 28 0v7q-14 7-28 0Z" fill="#e7dcff"/>
+            <circle cx="32" cy="36" r="10.5" fill="#fff4d8"/><circle cx="50" cy="36" r="10.5" fill="#fff4d8"/>
+            <path d="m37 37 4-3 4 3-4 4Z" fill="#ffbd59"/>
+            <ellipse cx="32" cy="36" rx="4.4" ry="5" fill="#4d4476"/>
+            <ellipse cx="50.1" cy="35.7" rx="4.4" ry="5" fill="#4d4476"/>
+            <circle cx="30.6" cy="34.6" r="1.35" fill="#fffdf0"/>
+            <circle cx="48.7" cy="34.2" r="1.35" fill="#fffdf0"/>
+            <path d="M38.2 37.6q2.7 1.95 5.55-.35" fill="none" stroke="#96602b" stroke-width=".9" stroke-linecap="round"/>`,
+        leaf: `
+            <path d="M22 39q-7 0-12-5m47 9 12-5M34 55l-6 7m17-8 2 8" fill="none" stroke="#388e66" stroke-width="3.2"/>
+            <path d="M19 46Q14 20 62 11q6 36-17 44q-16 4-26-9Z" fill="#83e890" stroke="#348d62" stroke-width="2.3"/>
+            <path d="M22 52q24-17 38-39q2 30-16 40q-11 4-22-1Z" fill="#47caa0"/>
+            <path d="M31 29q2-7 12-10m10 5 7-10" fill="none" stroke="#d6ffb1" stroke-width="2.8"/>
+            <path d="M18 12v7m-3.5-3.5h7M69 21v7m-3.5-3.5h7" stroke="#e7ad38" stroke-width="1.9"/>
+            <ellipse cx="34.3" cy="39.1" rx="1.5" ry="1.95" transform="rotate(-16 34.3 39.1)" fill="#235b4d"/>
+            <ellipse cx="45.7" cy="36.3" rx="1.7" ry="2.1" transform="rotate(-12 45.7 36.3)" fill="#235b4d"/>
+            <path d="M37.7 44.1q4 2.3 6.9-1.5" fill="none" stroke="#235b4d" stroke-width="1.6" stroke-linecap="round"/>`,
+        berries: `
+            <path d="M40 26q-2-10-11-14m13 15q5-10 14-12" stroke="#338664" stroke-width="3" fill="none"/>
+            <path d="M36 21Q24 23 19 10q14-3 17 11Zm7-1q5-13 18-10q-4 11-18 10Z" fill="#66dc96" stroke="#338664" stroke-width="1.7"/>
+            <circle cx="25" cy="37" r="14" fill="#dc8df7" stroke="#903fba" stroke-width="2.3"/>
+            <circle cx="57" cy="37" r="14" fill="#f998cb" stroke="#b84f91" stroke-width="2.3"/>
+            <circle cx="41" cy="46" r="17" fill="#bd92fa" stroke="#7f55bf" stroke-width="2.3"/>
+            <path d="M19 33q2-5 6-4m26 4q2-5 6-4m-27 8q2-4 6-4" fill="none" stroke="#fff0ff" stroke-width="2.4"/>
+            <path d="M18.6 37.1v1m6.7-1.8v1m29.2-1.2v1m6.8-1.7v1" fill="none" stroke="#68356e" stroke-width="1.45" stroke-linecap="round"/>
+            <path d="M20.2 40.8q1.85 1.3 3.3-.4m33 .3q1.7 1.6 3.5-.6" fill="none" stroke="#68356e" stroke-width="1.1" stroke-linecap="round"/>
+            <ellipse cx="35.3" cy="45.6" rx="1.45" ry="1.8" fill="#533179"/>
+            <ellipse cx="46.8" cy="45.2" rx="1.5" ry="1.7" fill="#533179"/>
+            <path d="M37.4 51.6q3.5 3.2 7.45-1" fill="none" stroke="#533179" stroke-width="1.5" stroke-linecap="round"/>`,
+        duck: `
+            <path d="M14 57q9 4 22 0m10 2q13 5 26-1" fill="none" stroke="#edfefc" stroke-width="2.5"/>
+            <path d="M17 43q-1-9 16-10q11-3 23 10l14-8q1 20-24 21Q23 57 17 43Z" fill="#ffd85c" stroke="#b97a25" stroke-width="2.2"/>
+            <path d="M41 43q12 3 18-1q-3 12-15 9" fill="#ffba49" stroke="#d28d2b" stroke-width="1.8"/>
+            <path d="M28 16q3-8 13-5l-5 7" fill="#ffe589" stroke="#bc7b26" stroke-width="2"/>
+            <ellipse cx="32" cy="27" rx="16" ry="13" fill="#ffe589" stroke="#bc7b26" stroke-width="2.2"/>
+            <path d="M10 31q6-5 11-2q4 4-1 6q-9 3-10-4Z" fill="#ffa148" stroke="#c46632" stroke-width="1.55"/>
+            <ellipse cx="27.7" cy="25" rx="1.9" ry="2.45" fill="#704426"/>
+            <circle cx="27.15" cy="24.3" r=".6" fill="#fff8c2"/>
+            <path d="M11.1 31.9q5.2 1.6 9.6-1.1" fill="none" stroke="#a65326" stroke-width="1.15" stroke-linecap="round"/>`,
+        turtle: `
+            <g transform="translate(82 0) scale(-1 1)">
+                <path d="M10 58q8 4 19 0m17 2q13 4 25-1" fill="none" stroke="#e8fffd" stroke-width="2.4"/>
+                <path d="M14 48q-8-5-8-8q8 0 12 5m7 5q-13 9-1 9q9-1 12-8m12-2q1 12 11 9q7-2-4-10" fill="#8ce1bf" stroke="#3f947e" stroke-width="1.9"/>
+                <path d="M12 47Q13 19 33 20q17 0 23 27q-11 9-32 7Z" fill="#69bf6b" stroke="#3c8254" stroke-width="2.3"/>
+                <path d="m33 23 10 10-6 10-12-1-5-9Z" fill="#d6ec85" stroke="#57a560" stroke-width="1.7"/>
+                <path d="m20 33-6 4m29-4 6-3m-12 13 4 9m-16-10-6 9" fill="none" stroke="#3c8254" stroke-width="1.65"/>
+                <ellipse cx="58" cy="36" rx="15.2" ry="13" fill="#9eeac1" stroke="#3f947e" stroke-width="2.15"/>
+                <path d="M59.2 32.2q2.1-2.5 4.7-1.2" fill="none" stroke="#285f52" stroke-width="1.05" stroke-linecap="round"/>
+                <ellipse cx="62.6" cy="34.8" rx="1.55" ry="2.1" fill="#285f52"/>
+                <path d="M61.6 40.3q3.35 1.95 6.8-.8" fill="none" stroke="#285f52" stroke-width="1.55" stroke-linecap="round"/>
+            </g>`,
+        fish: `
+            <path d="M15 56q12 5 23 0m10 4q8 3 18-1" fill="none" stroke="#f0ffff" stroke-width="2.45"/>
+            <path d="M48 35q17-17 24-12q3 9-2 14q5 7 1 12q-9 2-23-10Z" fill="#ffa6d2" stroke="#8b61b7" stroke-width="2.15"/>
+            <path d="M22 30q2-21 19-16l8 12Z" fill="#f9c072" stroke="#8b61b7" stroke-width="2"/>
+            <path d="M12 36q8-12 22-13q17-1 26 13q-9 15-26 15q-14 0-22-15Z" fill="#84e4f0" stroke="#527db7" stroke-width="2.3"/>
+            <path d="M44 27q6 9 0 20q12-2 15-11q-5-7-15-9Z" fill="#b9a9ff"/>
+            <path d="M24 29q4-3 8-2" fill="none" stroke="#ebffff" stroke-width="2.4"/>
+            <circle cx="12" cy="19" r="4" fill="#dcfbff" stroke="#67cddc" stroke-width="1.5"/>
+            <ellipse cx="23" cy="33.7" rx="3.7" ry="4.15" fill="#e2faff"/>
+            <ellipse cx="22" cy="33.8" rx="2" ry="2.45" fill="#4c4780"/>
+            <circle cx="21.5" cy="33" r=".65" fill="#fff"/>
+            <path d="M14.8 38.6q2.05 1.9 4.7.5m9.4-5.1q2.5 3.8.1 6.9" fill="none" stroke="#527db7" stroke-width="1.25" stroke-linecap="round"/>`,
+        lily: `
+            <path d="M11 58q10 4 24 1m10 2q10 3 25-1" fill="none" stroke="#f4fffb" stroke-width="2.4"/>
+            <path d="M38 48q-30-13-31 1q2 13 31 10q25 2 36-8q-8-13-36-3Z" fill="#76de9e" stroke="#319778" stroke-width="2.1"/>
+            <path d="m7 49 16 2-8 5" fill="none" stroke="#319778" stroke-width="1.5"/>
+            <path d="M42 51Q22 53 16 39l-4-13q12 0 20 10Q25 22 41 12q13 10 10 24q8-10 20-10l-4 13Q61 53 42 51Z" fill="#f398cb" stroke="#ac599a" stroke-width="2.2"/>
+            <path d="M23 41q7-16 18-17q12 1 19 17q-3 12-19 12q-15 0-18-12Z" fill="#ffd4e5"/>
+            <path d="M42 23v-7m-4 5-3-6m11 6 3-6" stroke="#fff1a3" stroke-width="2"/>
+            <path d="M32.4 38.7q1.7-2.45 3.9-.95m9.1-.1q1.9-2 4 .6" fill="none" stroke="#76375e" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M37.5 43.5q3.4 2.4 6.8-.05" fill="none" stroke="#76375e" stroke-width="1.45" stroke-linecap="round"/>`,
+        otter: `
+            <path d="M9 57q11 4 25 0m11 3q16 6 27-2" fill="none" stroke="#effffc" stroke-width="2.4"/>
+            <path d="M55 50q16-3 17-14q-8-4-14 4l-8 6Z" fill="#bc835a" stroke="#845642" stroke-width="2.1"/>
+            <path d="M20 48q2-19 23-17q20 1 19 14q-2 13-22 12q-13 0-20-9Z" fill="#cf9b73" stroke="#845642" stroke-width="2.3"/>
+            <path d="M33 41q11-7 23-1q-1 12-19 11Z" fill="#f8deb5"/>
+            <path d="m42 45 7-4 6 4-6 6Z" fill="#bd91fa" stroke="#7b59a6" stroke-width="1.4"/>
+            <circle cx="22" cy="19" r="6" fill="#d7a579" stroke="#845642" stroke-width="1.8"/><circle cx="46" cy="17" r="6" fill="#d7a579" stroke="#845642" stroke-width="1.8"/>
+            <ellipse cx="35" cy="29" rx="17" ry="13" fill="#d7a579" stroke="#845642" stroke-width="2.25"/>
+            <ellipse cx="35" cy="35" rx="11" ry="6" fill="#ffe8c9"/>
+            <ellipse cx="35" cy="32" rx="2.8" ry="1.7" fill="#694335"/>
+            <ellipse cx="28.8" cy="28.3" rx="1.3" ry="1.75" fill="#694335"/>
+            <ellipse cx="41" cy="27.8" rx="1.45" ry="1.85" fill="#694335"/>
+            <path d="M35 33.6v2.4m-4.6.7q2.3 1.8 4.6-.7q2.5 2.3 4.7-.2" fill="none" stroke="#694335" stroke-width="1.25" stroke-linecap="round"/>
+            <path d="M26.8 34.2l2.5.4m-2.15 1.55 2.1-.25m11.9-1.6 2.35-.7m-2.35 2.25 2.6-.05" fill="none" stroke="#916448" stroke-width=".7" stroke-linecap="round"/>`,
+    };
+
     function renderEncounterSVG(type) {
+        if (Object.hasOwn(biomeObstacleArt, type)) {
+            return `<svg width="82" height="70" viewBox="0 0 82 70" style="overflow: visible;" aria-hidden="true">
+                ${biomeObstacleArt[type]}
+            </svg>`;
+        }
         if (type === 'bubble') {
             return `
             <svg width="82" height="70" viewBox="0 0 82 70" style="overflow: visible;">
@@ -4164,6 +4433,151 @@ document.addEventListener('DOMContentLoaded', () => {
         </g>`;
     }
 
+
+    function sceneRange(min, max) {
+        return min + Math.floor(Math.random() * (max - min + 1));
+    }
+
+    function sceneSparkle(x, y, size, color) {
+        return `<path transform="translate(${x} ${y}) scale(${size})"
+            d="M0-5Q1-1 5 0Q1 1 0 5Q-1 1-5 0Q-1-1 0-5Z" fill="${color}"/>`;
+    }
+
+    function sceneCrystal(x, y, size, color, light) {
+        return `<g transform="translate(${x} ${y}) scale(${size})">
+            <path d="m-20 0 3-21 8-9 7 16-3 14Z" fill="${color}" opacity=".74"/>
+            <path d="m-17-21 8-9 4 30-6-2Z" fill="${light}" opacity=".75"/>
+            <path d="m-8 0-3-30 9-22 10 8 4 44Z" fill="${color}"/>
+            <path d="m-11-30 9-22 4 23-2 29h-8Z" fill="${light}"/>
+            <path d="m-11-30 13 1 6-15" fill="none" stroke="white" stroke-opacity=".64"/>
+            <path d="m4 0 7-18 11-8 4 9-8 17Z" fill="${color}" opacity=".9"/>
+            <path d="m11-18 11-8-8 26H4Z" fill="${light}" opacity=".8"/>
+        </g>`;
+    }
+
+    function drawCrystalCave() {
+        let layers = `
+            <defs>
+                <radialGradient id="cave-light">
+                    <stop stop-color="#f7efff"/><stop offset="1" stop-color="#ae9cf0"/>
+                </radialGradient>
+                <linearGradient id="cave-floor" x2="0" y2="1">
+                    <stop stop-color="#c7b8f3"/><stop offset="1" stop-color="#9e86df"/>
+                </linearGradient>
+            </defs>
+            <rect width="400" height="180" fill="url(#cave-light)"/>
+            <path d="M0 0h400v145l-34-8-17-40-34-29-35-35-61-15-61 14-39 30-36 36-20 48H0Z" fill="#a48ade"/>
+            <path d="M0 0h400v93l-28-14-35-35-42-22-66-12-76 13-49 22-44 37L0 99Z" fill="#856bc8"/>
+            <path d="M0 0h400v32l-31-8-29 11-30-13-37 5-48-15-41 17-36-3-45 17-26-10-39 16L0 41Z" fill="#775dc0"/>
+            <path d="m0 68 35-16-9 28 27-6-18 32 18 14-17 24-36 4Zm400-12-34-17 13 28-21 8 12 26-16 14 15 29 31 4Z" fill="#b69dea"/>
+            <path d="M0 138q64-16 123-10q83 4 155-4q68-7 122 10v46H0Z" fill="url(#cave-floor)"/>
+            <path d="M0 157q92-5 158 1q93 12 242-5v27H0Z" fill="#d9c8f8" opacity=".5"/>
+            <g fill="none" stroke="#e8d7ff" stroke-width="1.5" opacity=".8">
+                <path d="m0 100 30-7 10-17 34-23m278 5 18 16 14 39 16 8M18 143l34 7 14-4 29 6m181 7 19-11 22 1 26-9"/>
+            </g>`;
+        const palettes = [['#48c3df', '#adfcfb'], ['#ed8acf', '#ffccf3'], ['#9378ef', '#d8caff'], ['#69d5c9', '#bafcef']];
+        [23, 78, 134, 206, 270, 326, 377].forEach((slot, index) => {
+            const x = slot + sceneRange(-14, 14);
+            const y = sceneRange(133, 149);
+            const size = sceneRange(52, 104) / 100;
+            const [color, light] = palettes[sceneRange(0, palettes.length - 1)];
+            layers += `<ellipse cx="${x}" cy="${y + 1}" rx="${22 * size}" ry="4" fill="#765eb6" opacity=".22"/>`;
+            layers += sceneCrystal(x, y, size, color, light);
+            layers += sceneSparkle(x + 15, y - sceneRange(23, 51), sceneRange(45, 85) / 100, '#fff8cb');
+            if (index % 2 === 0) {
+                const ceilingX = x + sceneRange(-8, 8);
+                layers += `<g transform="rotate(180 ${ceilingX} 17)">${sceneCrystal(ceilingX, 17, size * .72, color, light)}</g>`;
+            }
+        });
+        return layers;
+    }
+
+    function drawForestTree(x, y, size, canopy, highlight) {
+        return `<g transform="translate(${x} ${y}) scale(${size})">
+            <path d="M-11 0q5-14 5-39l-14-19l4-4l15 12l11-19l5 4L5-42Q5-14 12 0Z" fill="#ae8264"/>
+            <path d="M-8-2q4-17 5-36" fill="none" stroke="#d9ad76" stroke-width="2"/>
+            <path d="M-34-49q-6-13 6-21q-1-13 14-17q10-18 27-5q15-3 20 11q16 4 15 17q6 15-11 20q-11 8-28 1q-16 8-27 3q-15 2-16-9Z" fill="${canopy}"/>
+            <path d="M-25-63q13 2 19-12q13 6 19-10q11 5 13 16q14 1 15 9q-19 3-29-3q-12 12-37 0Z" fill="${highlight}" opacity=".84"/>
+        </g>`;
+    }
+
+    function drawCrystalForest() {
+        let layers = `
+            <defs><radialGradient id="forest-light">
+                <stop stop-color="#fff8bd"/><stop offset="1" stop-color="#a4eacc"/>
+            </radialGradient></defs>
+            <rect width="400" height="180" fill="url(#forest-light)"/>
+            <path d="M0 0h400v27q-33 17-61 1q-25 17-68 1q-21 11-50-4q-15 18-49 4q-30 15-61-1Q54 43 0 23Z" fill="#7bd6b4"/>
+            <path d="m131 0 91 0 114 142-61 0Zm-68 0h21l78 142h-37Z" fill="#fff7bd" opacity=".38"/>
+            <path d="M0 104q79-15 135-3q67-10 131-5q77-17 134 3v81H0Z" fill="#9edc9b"/>
+            <path d="M0 134q49-11 86-4q118 21 220-1q57-8 94 3v48H0Z" fill="#76ce98"/>
+            <path d="M194 126q22 5 30 14q13 11 0 15q-45 13 49 25H94q-46-15 37-23q83-6 79-14q-4-7-16-17Z" fill="#f6dfae" opacity=".88"/>`;
+        [22, 63, 104, 153, 247, 286, 330, 376].forEach(slot => {
+            layers += drawForestTree(slot + sceneRange(-7, 7), sceneRange(99, 119), sceneRange(47, 66) / 100, '#80cbaa', '#aaddb4');
+        });
+        [16, 71, 129, 256, 323, 390].forEach((slot, index) => {
+            const x = slot + sceneRange(-13, 13);
+            layers += drawForestTree(x, sceneRange(122, 143), sceneRange(65, 107) / 100, index % 2 ? '#52bc95' : '#68ca87', '#a9ea9a');
+            layers += sceneCrystal(x + sceneRange(10, 19), sceneRange(142, 153), sceneRange(29, 46) / 100, index % 2 ? '#bf90ee' : '#6ccfe9', '#ebddff');
+        });
+        for (let i = 0; i < 15; i++) {
+            const x = sceneRange(8, 392);
+            const y = sceneRange(132, 173);
+            const color = ['#ffdd68', '#f7a0cb', '#fff0db'][i % 3];
+            layers += `<path d="M${x} ${y + 6}v-5" stroke="#4ca87d" stroke-width="1.1"/>`;
+            layers += sceneSparkle(x, y, sceneRange(38, 77) / 100, color);
+        }
+        return layers;
+    }
+
+    function drawCrystalLake() {
+        let layers = `
+            <defs>
+                <linearGradient id="lake-water" x2="0" y2="1">
+                    <stop stop-color="#b0eff2"/><stop offset="1" stop-color="#50cdde"/>
+                </linearGradient>
+                <linearGradient id="lake-sky" x2="0" y2="1">
+                    <stop stop-color="#a8e5ff"/><stop offset="1" stop-color="#eaffff"/>
+                </linearGradient>
+            </defs>
+            <rect width="400" height="180" fill="url(#lake-sky)"/>
+            <circle cx="309" cy="49" r="22" fill="#fff1a9"/>
+            <circle cx="309" cy="49" r="29" fill="#fff4bc" opacity=".34"/>
+            <path d="M0 89q38-1 65-20q19-12 42-2l49 29q20-1 48-14q35-19 58-8l29 12q37 5 65-9q18-8 44 3v35H0Z" fill="#a6d9e8"/>
+            <path d="M0 93q39-15 92-1q40 4 71 10q49 8 92-3q46-15 75-6q44 10 70-4v26H0Z" fill="#8cd6b7"/>
+            <path d="M0 106q122 4 209 0q82-3 191 0v74H0Z" fill="url(#lake-water)"/>
+            <path d="M0 115q140 3 236-2q89-5 164 1" fill="none" stroke="#f2fffe" opacity=".72"/>`;
+        [40, 138, 257, 345].forEach(slot => {
+            layers += `<path transform="translate(${slot + sceneRange(-22, 22)} ${sceneRange(48, 69)})"
+              d="M-22 4q-1-7 9-7q7-11 17-3q8-3 13 4q12-1 12 6Z" fill="#f7ffff" opacity=".88"/>`;
+        });
+        [31, 119, 236, 350].forEach((slot, index) => {
+            const x = slot + sceneRange(-18, 18);
+            const y = sceneRange(108, 130);
+            layers += `<ellipse cx="${x}" cy="${y + 1}" rx="${sceneRange(16, 26)}" ry="4" fill="#81ccb8"/>
+                <ellipse cx="${x}" cy="${y + 5}" rx="25" ry="2.1" fill="#f0fffd" opacity=".61"/>`;
+            layers += sceneCrystal(x, y, sceneRange(30, 65) / 100, index % 2 ? '#b894f4' : '#66cfeb', '#f0eaff');
+        });
+        for (let i = 0; i < 19; i++) {
+            const x = sceneRange(0, 388);
+            const y = sceneRange(116, 177);
+            const len = sceneRange(6, 30);
+            layers += `<path d="M${x} ${y}q${len / 2} 2 ${len} 0"
+                fill="none" stroke="#ecffff" stroke-width="1.6" stroke-linecap="round" opacity=".68"/>`;
+            if (i % 4 === 0) {
+                layers += `<path transform="translate(${x} ${y})" d="M-8 0q-4-5 4-7q10-2 14 4q0 6-10 6l2-4Z"
+                    fill="#61c997" stroke="#46ab8d" stroke-width=".75"/>`;
+            }
+        }
+        return layers;
+    }
+
+    const biomeScenery = {
+        cave: drawCrystalCave,
+        forest: drawCrystalForest,
+        lake: drawCrystalLake
+    };
+
     function renderSceneBackground(sceneType) {
         const svg = document.getElementById('bg-scene-svg');
 
@@ -4256,6 +4670,12 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        const drawScenery = biomeScenery[sceneType];
+        if (drawScenery) {
+            svg.innerHTML = drawScenery();
+            return;
+        }
+
         const crystalPalettes = [
             ['#ec4899', '#f472b6', '#c084fc'],
             ['#06b6d4', '#38bdf8', '#818cf8'],
@@ -4293,8 +4713,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- QUEST ENGINE (SINGLE CAVE & FULL TABLE GAUNTLET) ---
-    function pickRunObstacles(count) {
-        return fisherYatesShuffle(obstaclePool).slice(0, Math.min(count, obstaclePool.length));
+    function pickRunObstacles(biome, count) {
+        return fisherYatesShuffle(biomeObstaclePools[biome])
+            .slice(0, count)
+            .map(art => ({ art, nameKey: `obs_${art}` }));
     }
 
     function buildConfidenceQueue(facts) {
@@ -4401,13 +4823,15 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
+        const biome = chooseBiome();
         quest = {
             mode: 'cave',
+            biome,
             table: tableNum,
             facts: facts,
             deckQueue: buildConfidenceQueue(facts),
             lastMultiplier: tableMemory.lastMultiplier,
-            obstacles: pickRunObstacles(3),
+            obstacles: pickRunObstacles(biome, 3),
             totalSteps: 13,
             phase: 'journey',
             obstacleIndex: 0,
@@ -4458,14 +4882,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function startGauntletQuest() {
         syncHeroNameDisplays();
+        const biome = chooseBiome();
         quest = {
             mode: 'gauntlet',
+            biome,
             table: null,
             factsByKey: {},
             lastKey: null,
             turnsSinceMistakePull: 0,
             nextMistakeInterval: nextMistakeDrawInterval(),
-            obstacles: pickRunObstacles(5),
+            obstacles: pickRunObstacles(biome, 5),
             totalSteps: 19,
             phase: 'journey',
             obstacleIndex: 0,
@@ -4528,14 +4954,14 @@ document.addEventListener('DOMContentLoaded', () => {
             ? tStr('hud_all_tables')
             : tStr('hud_table', quest.table);
 
-        const zoneLabel = quest.mode === 'gauntlet' ? tStr('zone_all_tables') : tStr('zone_cave');
-
         if (quest.phase === 'journey') {
+            const zoneLabel = tStr(`zone_${quest.biome}`);
             const currentObs = quest.obstacles[quest.obstacleIndex];
             const obsName = tStr(currentObs.nameKey);
             worldView.classList.remove('house-scene');
+            worldView.dataset.biome = quest.biome;
             trim.className = 'crystal-strip';
-            if (regenerateScenery) renderSceneBackground('cave');
+            if (regenerateScenery) renderSceneBackground(quest.biome);
             document.getElementById('stage-banner').innerHTML =
                 tStr('banner_stage', zoneLabel, obsName, quest.obstacleIndex + 1, quest.obstacles.length);
             document.getElementById('monster-sprite').innerHTML = renderEncounterSVG(currentObs.art);
@@ -4543,6 +4969,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             const sorceressName = tStr(sorceressEncounter.nameKey);
             worldView.classList.add('house-scene');
+            delete worldView.dataset.biome;
             trim.className = 'house-roof';
             if (regenerateScenery) renderSceneBackground('house');
             document.getElementById('stage-banner').innerHTML = tStr('banner_house', sorceressName);

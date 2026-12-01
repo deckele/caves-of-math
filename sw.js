@@ -1,8 +1,8 @@
 const scope = new URL(self.registration.scope);
 const cachePrefix = `multiplication-quest:${scope.pathname}:`;
-const cacheName = `${cachePrefix}v3`;
+const cacheName = `${cachePrefix}v4`;
 const indexUrl = new URL('index.html', scope);
-const assets = ['manifest.webmanifest', 'icon-192.png?v=3', 'icon-512.png?v=3']
+const assets = ['manifest.webmanifest', 'icon-192.png?v=4', 'icon-512.png?v=4']
     .map((path) => new URL(path, scope).href);
 
 self.addEventListener('install', (event) => {
