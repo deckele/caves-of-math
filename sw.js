@@ -1,6 +1,6 @@
 const scope = new URL(self.registration.scope);
 const cachePrefix = `multiplication-quest:${scope.pathname}:`;
-const cacheName = `${cachePrefix}v1`;
+const cacheName = `${cachePrefix}v2`;
 const indexUrl = new URL('index.html', scope);
 const assets = ['manifest.webmanifest', 'icon-192.png', 'icon-512.png']
     .map((path) => new URL(path, scope).href);

@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "מסע הכפל — Multiplication Quest",
-  "short_name": "מסע הכפל",
-  "lang": "he",
+  "name": "Caves of Math",
+  "short_name": "Caves of Math",
+  "lang": "en",
   "dir": "auto",
   "description": "Practice multiplication tables in a bilingual cave adventure.",
   "start_url": "./",

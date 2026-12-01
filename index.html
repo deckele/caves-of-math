@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" href="./icon-192.png">
-    <title>מסע הכפל — Multiplication Quest</title>
+    <title>Caves of Math</title>
     <style>
         :root {
             --bg-dark: #1d3557;
@@ -735,6 +735,7 @@
             text-transform: uppercase;
             letter-spacing: 0.4px;
             margin-bottom: 10px;
+            text-align: left;
         }
 
         .lang-options {
@@ -1354,6 +1355,7 @@
 
         .stats-controls {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 8px;
@@ -1405,7 +1407,7 @@
             display: flex;
         }
 
-        html[lang="he"] .table-picker-wrap {
+        #app[lang="he"] .table-picker-wrap {
             flex-direction: row-reverse;
         }
 
@@ -1451,7 +1453,7 @@
             padding: 7px 9px;
             border: 1px solid #e2e8f0;
             margin-bottom: 8px;
-            flex: 1 1 auto;
+            flex: 0 1 auto;
             overflow-y: auto;
             min-height: 0;
             z-index: 2;
@@ -1555,89 +1557,89 @@
         }
 
         /* --- BIDIRECTIONAL TEXT ISOLATION (KEEP LTR LAYOUT, FIX RTL TEXT & PUNCTUATION) --- */
-        html[lang="he"] h1,
-        html[lang="he"] h2,
-        html[lang="he"] .subtitle,
-        html[lang="he"] .feedback-bar,
-        html[lang="he"] .stage-banner,
-        html[lang="he"] .encounter-label,
-        html[lang="he"] .cave-label,
-        html[lang="he"] .cave-best,
-        html[lang="he"] .sum-lbl,
-        html[lang="he"] .settings-section-title,
-        html[lang="he"] .reset-confirm-bar > span,
-        html[lang="he"] .all-master-banner > span[data-i18n],
-        html[lang="he"] .table-mastery-banner,
-        html[lang="he"] .control-box label,
-        html[lang="he"] .table-picker-wrap label,
-        html[lang="he"] .gender-btn,
-        html[lang="he"] .btn,
-        html[lang="he"] .btn-reset-cave,
-        html[lang="he"] .btn-confirm-yes,
-        html[lang="he"] .btn-confirm-no,
-        html[lang="he"] .btn-tip-hud,
-        html[lang="he"] .btn-abort,
-        html[lang="he"] .btn-remind,
-        html[lang="he"] .btn-inline-next,
-        html[lang="he"] .key.clear,
-        html[lang="he"] .key.submit,
-        html[lang="he"] .mode-toggle-btn,
-        html[lang="he"] .hud-badge,
-        html[lang="he"] .badge-lvl-3,
-        html[lang="he"] .badge-lvl-2,
-        html[lang="he"] .badge-lvl-1,
-        html[lang="he"] .badge-lvl-0,
-        html[lang="he"] .badge-unused,
-        html[lang="he"] .modal-title,
-        html[lang="he"] .modal-message,
-        html[lang="he"] .tip-body-box,
-        html[lang="he"] .modal-btn {
+        #app[lang="he"] h1,
+        #app[lang="he"] h2,
+        #app[lang="he"] .subtitle,
+        #app[lang="he"] .feedback-bar,
+        #app[lang="he"] .stage-banner,
+        #app[lang="he"] .encounter-label,
+        #app[lang="he"] .cave-label,
+        #app[lang="he"] .cave-best,
+        #app[lang="he"] .sum-lbl,
+        #app[lang="he"] .settings-section-title,
+        #app[lang="he"] .reset-confirm-bar > span,
+        #app[lang="he"] .all-master-banner > span[data-i18n],
+        #app[lang="he"] .table-mastery-banner,
+        #app[lang="he"] .control-box label,
+        #app[lang="he"] .table-picker-wrap label,
+        #app[lang="he"] .gender-btn,
+        #app[lang="he"] .btn,
+        #app[lang="he"] .btn-reset-cave,
+        #app[lang="he"] .btn-confirm-yes,
+        #app[lang="he"] .btn-confirm-no,
+        #app[lang="he"] .btn-tip-hud,
+        #app[lang="he"] .btn-abort,
+        #app[lang="he"] .btn-remind,
+        #app[lang="he"] .btn-inline-next,
+        #app[lang="he"] .key.clear,
+        #app[lang="he"] .key.submit,
+        #app[lang="he"] .mode-toggle-btn,
+        #app[lang="he"] .hud-badge,
+        #app[lang="he"] .badge-lvl-3,
+        #app[lang="he"] .badge-lvl-2,
+        #app[lang="he"] .badge-lvl-1,
+        #app[lang="he"] .badge-lvl-0,
+        #app[lang="he"] .badge-unused,
+        #app[lang="he"] .modal-title,
+        #app[lang="he"] .modal-message,
+        #app[lang="he"] .tip-body-box,
+        #app[lang="he"] .modal-btn {
             direction: rtl;
             unicode-bidi: isolate;
         }
 
-        html[lang="he"] select {
+        #app[lang="he"] select {
             direction: rtl;
         }
 
-        html[lang="en"] h1,
-        html[lang="en"] h2,
-        html[lang="en"] .subtitle,
-        html[lang="en"] .feedback-bar,
-        html[lang="en"] .stage-banner,
-        html[lang="en"] .encounter-label,
-        html[lang="en"] .cave-label,
-        html[lang="en"] .cave-best,
-        html[lang="en"] .sum-lbl,
-        html[lang="en"] .settings-section-title,
-        html[lang="en"] .reset-confirm-bar > span,
-        html[lang="en"] .all-master-banner > span[data-i18n],
-        html[lang="en"] .table-mastery-banner,
-        html[lang="en"] .control-box label,
-        html[lang="en"] .table-picker-wrap label,
-        html[lang="en"] .gender-btn,
-        html[lang="en"] .btn,
-        html[lang="en"] .btn-reset-cave,
-        html[lang="en"] .btn-confirm-yes,
-        html[lang="en"] .btn-confirm-no,
-        html[lang="en"] .btn-tip-hud,
-        html[lang="en"] .btn-abort,
-        html[lang="en"] .btn-remind,
-        html[lang="en"] .btn-inline-next,
-        html[lang="en"] .key.clear,
-        html[lang="en"] .key.submit,
-        html[lang="en"] .mode-toggle-btn,
-        html[lang="en"] .hud-badge,
-        html[lang="en"] .badge-lvl-3,
-        html[lang="en"] .badge-lvl-2,
-        html[lang="en"] .badge-lvl-1,
-        html[lang="en"] .badge-lvl-0,
-        html[lang="en"] .badge-unused,
-        html[lang="en"] .modal-title,
-        html[lang="en"] .modal-message,
-        html[lang="en"] .tip-body-box,
-        html[lang="en"] .modal-btn,
-        html[lang="en"] select {
+        #app[lang="en"] h1,
+        #app[lang="en"] h2,
+        #app[lang="en"] .subtitle,
+        #app[lang="en"] .feedback-bar,
+        #app[lang="en"] .stage-banner,
+        #app[lang="en"] .encounter-label,
+        #app[lang="en"] .cave-label,
+        #app[lang="en"] .cave-best,
+        #app[lang="en"] .sum-lbl,
+        #app[lang="en"] .settings-section-title,
+        #app[lang="en"] .reset-confirm-bar > span,
+        #app[lang="en"] .all-master-banner > span[data-i18n],
+        #app[lang="en"] .table-mastery-banner,
+        #app[lang="en"] .control-box label,
+        #app[lang="en"] .table-picker-wrap label,
+        #app[lang="en"] .gender-btn,
+        #app[lang="en"] .btn,
+        #app[lang="en"] .btn-reset-cave,
+        #app[lang="en"] .btn-confirm-yes,
+        #app[lang="en"] .btn-confirm-no,
+        #app[lang="en"] .btn-tip-hud,
+        #app[lang="en"] .btn-abort,
+        #app[lang="en"] .btn-remind,
+        #app[lang="en"] .btn-inline-next,
+        #app[lang="en"] .key.clear,
+        #app[lang="en"] .key.submit,
+        #app[lang="en"] .mode-toggle-btn,
+        #app[lang="en"] .hud-badge,
+        #app[lang="en"] .badge-lvl-3,
+        #app[lang="en"] .badge-lvl-2,
+        #app[lang="en"] .badge-lvl-1,
+        #app[lang="en"] .badge-lvl-0,
+        #app[lang="en"] .badge-unused,
+        #app[lang="en"] .modal-title,
+        #app[lang="en"] .modal-message,
+        #app[lang="en"] .tip-body-box,
+        #app[lang="en"] .modal-btn,
+        #app[lang="en"] select {
             direction: ltr;
             unicode-bidi: isolate;
         }
@@ -1649,7 +1651,7 @@
 </head>
 <body>
 
-<div id="app">
+<div id="app" lang="he" dir="ltr">
     <!-- SCREEN 1: CHARACTER CREATOR -->
     <div id="screen-creator" class="screen">
         <h1 data-i18n="creator_title">צור הרפתקן</h1>
@@ -1744,7 +1746,7 @@
     <!-- SCREEN 2: CAVE SELECTION -->
     <div id="screen-caves" class="screen">
         <div class="cave-top-bar">
-            <h2 data-i18n="caves_title">מערות הכפל</h2>
+            <h2 data-i18n="caves_title">מערות החשבון</h2>
             <div class="top-right-actions">
                 <button class="btn-icon-top" id="btn-open-stats" aria-label="סטטיסטיקות והתקדמות" title="סטטיסטיקות">
                     <svg width="20" height="18" viewBox="0 0 20 18" fill="none" aria-hidden="true">
@@ -1842,7 +1844,7 @@
     <!-- SCREEN 3: SETTINGS -->
     <div id="screen-settings" class="screen">
         <h2 data-i18n="settings_title">הגדרות</h2>
-        <div class="subtitle" data-i18n="settings_subtitle">בחירת שפה (נשמר אוטומטית).</div>
+        <div class="subtitle" data-i18n="settings_subtitle">השפה שבוחרים נשמרת אוטומטית.</div>
 
         <div class="settings-card">
             <div class="settings-section-title" data-i18n="settings_language">שפה / Language</div>
@@ -1904,7 +1906,7 @@
                     </svg>
                     <span data-i18n="btn_tip">טיפ</span>
                 </button>
-                <button class="btn-abort" id="btn-abort-run" data-i18n="btn_abort_run">נטישת מסע</button>
+                <button class="btn-abort" id="btn-abort-run" data-i18n="btn_abort_run">סיום ההרפתקה</button>
             </div>
         </div>
 
@@ -1965,12 +1967,12 @@
             </svg>
             <h2 id="status-title">לוח × 1</h2>
         </div>
-        <div class="subtitle" id="status-subtitle">השלימו עוד מסעות כדי לפתוח שאלות חדשות!</div>
+        <div class="subtitle" id="status-subtitle">המשיכו לשחק כדי לפתוח תרגילים חדשים!</div>
 
         <div class="stats-controls" id="stats-controls">
             <div class="mode-toggle-group">
-                <button class="mode-toggle-btn" id="btn-mode-run" data-i18n="tab_this_run">מסע נוכחי</button>
-                <button class="mode-toggle-btn active" id="btn-mode-global" data-i18n="tab_all_runs">כל המסעות</button>
+                <button class="mode-toggle-btn" id="btn-mode-run" data-i18n="tab_this_run">הרפתקה נוכחית</button>
+                <button class="mode-toggle-btn active" id="btn-mode-global" data-i18n="tab_all_runs">כל ההרפתקאות</button>
             </div>
 
             <div class="table-picker-wrap active" id="table-picker-wrap">
@@ -1986,7 +1988,7 @@
             </div>
             <div class="sum-card">
                 <div class="sum-val" id="stat-mastered">0/11</div>
-                <div class="sum-lbl" id="stat-mastered-lbl">שאלות שתורגלו</div>
+                <div class="sum-lbl" id="stat-mastered-lbl">תרגילים שתורגלו</div>
             </div>
         </div>
 
@@ -1994,22 +1996,23 @@
 
         <div class="table-mastery-banner locked" id="table-mastery-banner">
             <span class="mastery-star-badge" id="mastery-star-badge"></span>
-            <span id="mastery-status-copy">השליטה בלוח טרם הושגה</span>
+            <span id="mastery-status-copy">הדרך לתואר עוברת בתרגול כל הלוח.</span>
         </div>
 
         <div class="status-footer-actions">
-            <button class="btn btn-continue-learning" id="btn-continue-learning">המשך מערה ×1</button>
+            <button class="btn btn-continue-learning" id="btn-continue-learning">להמשיך במערה ×1</button>
             <button class="btn" id="btn-back-caves" data-i18n="btn_back_caves">חזרה למערות</button>
         </div>
     </div>
 
-    <!-- IN-APP EXIT PROMPT MODAL (PRESS BACK AGAIN TO EXIT, CANCEL ONLY) -->
+    <!-- IN-APP EXIT CONFIRMATION MODAL -->
     <div id="modal-quit" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="quit-modal-title">
         <div class="modal-card">
             <h3 class="modal-title" id="quit-modal-title" data-i18n="quit_title">יציאה מהמשחק</h3>
-            <p class="modal-message" id="quit-modal-msg" data-i18n="quit_msg">לחצו שוב על "חזור" כדי לצאת ממסע הכפל.</p>
+            <p class="modal-message" id="quit-modal-msg" data-i18n="quit_msg">לצאת מהמשחק עכשיו?</p>
             <div class="modal-actions">
                 <button type="button" class="modal-btn modal-btn-cancel" id="btn-quit-cancel" data-i18n="btn_cancel">ביטול</button>
+                <button type="button" class="modal-btn modal-btn-danger" id="btn-quit-confirm" data-i18n="btn_quit_confirm">יציאה מהמשחק</button>
             </div>
         </div>
     </div>
@@ -2017,11 +2020,11 @@
     <!-- IN-APP ABORT RUN CONFIRMATION MODAL -->
     <div id="modal-abort" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="abort-modal-title">
         <div class="modal-card">
-            <h3 class="modal-title" id="abort-modal-title" data-i18n="abort_title">נטישת מסע?</h3>
-            <p class="modal-message" id="abort-modal-msg" data-i18n="abort_msg">האם אתה בטוח שברצונך לנטוש את המסע הנוכחי?</p>
+            <h3 class="modal-title" id="abort-modal-title" data-i18n="abort_title">לסיים את ההרפתקה?</h3>
+            <p class="modal-message" id="abort-modal-msg" data-i18n="abort_msg">לעצור כאן ולראות את התוצאות עד עכשיו?</p>
             <div class="modal-actions">
                 <button type="button" class="modal-btn modal-btn-cancel" id="btn-abort-cancel" data-i18n="btn_cancel">ביטול</button>
-                <button type="button" class="modal-btn modal-btn-danger" id="btn-abort-confirm" data-i18n="btn_abort_confirm">נטוש מסע</button>
+                <button type="button" class="modal-btn modal-btn-danger" id="btn-abort-confirm" data-i18n="btn_abort_confirm">סיום ההרפתקה</button>
             </div>
         </div>
     </div>
@@ -2057,7 +2060,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const I18N = {
         he: {
-            page_title: 'מסע הכפל — Multiplication Quest',
+            page_title: 'מערות החשבון',
             creator_title: (g) => g === 'female' ? 'צרי הרפתקנית' : 'צור הרפתקן',
             label_name: 'שם',
             label_gender: 'מין',
@@ -2089,7 +2092,7 @@ document.addEventListener('DOMContentLoaded', () => {
             acc_bandana: 'בנדנה',
             acc_banana: 'בננה (יד משנית)',
             btn_enter_caves: 'כניסה למפת המערות',
-            caves_title: 'מערות הכפל',
+            caves_title: 'מערות החשבון',
             cave_subtitle: (name, g) => g === 'female'
                 ? `מוכנה, <bdi dir="auto">${escapeHtml(name)}</bdi>? עברי בשביל המערה כדי להגיע לבית המכשפה!`
                 : `מוכן, <bdi dir="auto">${escapeHtml(name)}</bdi>? עבור בשביל המערה כדי להגיע לבית המכשפה!`,
@@ -2101,22 +2104,20 @@ document.addEventListener('DOMContentLoaded', () => {
             btn_cancel: 'ביטול',
             btn_got_it: (g) => g === 'female' ? 'הבנתי!' : 'הבנתי!',
             quit_title: 'יציאה מהמשחק',
-            quit_msg: (g) => g === 'female'
-                ? 'לחצי שוב על "חזור" כדי לצאת ממסע הכפל.'
-                : 'לחץ שוב על "חזור" כדי לצאת ממסע הכפל.',
-            abort_title: 'נטישת מסע?',
-            abort_msg: (g) => g === 'female'
-                ? 'האם את בטוחה שברצונך לנטוש את המסע הנוכחי?'
-                : 'האם אתה בטוח שברצונך לנטוש את המסע הנוכחי?',
-            btn_abort_confirm: (g) => g === 'female' ? 'נטשי מסע' : 'נטוש מסע',
+            quit_msg: 'לצאת מהמשחק עכשיו?',
+            quit_finish_msg: 'אפשר לצאת עכשיו בעזרת כפתור החזרה של המכשיר או בסגירת החלון.',
+            btn_quit_confirm: 'יציאה מהמשחק',
+            abort_title: 'לסיים את ההרפתקה?',
+            abort_msg: 'לעצור כאן ולראות את התוצאות עד עכשיו?',
+            btn_abort_confirm: 'סיום ההרפתקה',
             btn_customize_hero: (g) => g === 'female' ? 'עיצוב גיבורה' : 'עיצוב גיבור',
             btn_reset_progress: 'איפוס התקדמות',
             settings_title: 'הגדרות',
-            settings_subtitle: 'בחירת שפה (נשמר אוטומטית).',
+            settings_subtitle: 'השפה שבוחרים נשמרת אוטומטית.',
             settings_language: 'שפה / Language',
             btn_back_caves: 'חזרה למערות',
             btn_tip: 'טיפ',
-            btn_abort_run: 'נטישת מסע',
+            btn_abort_run: 'סיום ההרפתקה',
             tip_modal_title: (t) => `טיפ ללוח <bdi dir="ltr">×${t}</bdi>`,
             hud_table: (t) => `לוח <bdi dir="ltr">×${t}</bdi>`,
             hud_all_tables: 'כל הלוחות',
@@ -2138,41 +2139,41 @@ document.addEventListener('DOMContentLoaded', () => {
             key_clear: (g) => g === 'female' ? 'נקי' : 'נקה',
             key_attack: (g) => g === 'female' ? 'תקפי!' : 'תקוף!',
             stats_subtitle_unlock: (g) => g === 'female'
-                ? 'השלימי עוד מסעות כדי לפתוח שאלות חדשות!'
-                : 'השלם עוד מסעות כדי לפתוח שאלות חדשות!',
-            tab_this_run: 'מסע נוכחי',
-            tab_all_runs: 'כל המסעות',
+                ? 'המשיכי לשחק כדי לפתוח תרגילים חדשים!'
+                : 'המשך לשחק כדי לפתוח תרגילים חדשים!',
+            tab_this_run: 'הרפתקה נוכחית',
+            tab_all_runs: 'כל ההרפתקאות',
             label_table: 'לוח:',
             option_table: (t) => `לוח × ${t}`,
             option_all_tables: 'כל הלוחות',
-            lbl_run_accuracy: 'דיוק במסע',
-            lbl_best_accuracy: 'שיא דיוק',
-            lbl_facts_encountered: 'שאלות שנפגשו',
-            lbl_facts_practiced: 'שאלות שתורגלו',
-            table_mastery_locked: 'השליטה בלוח טרם הושגה',
+            lbl_run_accuracy: 'דיוק בהרפתקה',
+            lbl_best_accuracy: 'שיא הדיוק',
+            lbl_facts_encountered: 'תרגילים שהופיעו',
+            lbl_facts_practiced: 'תרגילים שתורגלו',
+            table_mastery_locked: 'הדרך לתואר עוברת בתרגול כל הלוח.',
             table_mastery_unlocked: (g) => g === 'female'
-                ? 'שלטת בלוח! כל התרגילים נכבשו!'
-                : 'שלטת בלוח! כל התרגילים נכבשו!',
+                ? 'את אלופת הלוח! כל הכבוד!'
+                : 'אתה אלוף הלוח! כל הכבוד!',
             btn_go_again: (g) => g === 'female' ? 'שחקי שוב' : 'שחק שוב',
-            btn_start_all_tables: (g) => g === 'female' ? 'התחילי כל הלוחות' : 'התחל כל הלוחות',
-            btn_continue_cave: (t, g) => g === 'female' ? `המשיכי מערה ×${t}` : `המשך מערה ×${t}`,
+            btn_start_all_tables: (g) => g === 'female' ? 'המשיכי בכל הלוחות' : 'המשך בכל הלוחות',
+            btn_continue_cave: (t, g) => g === 'female' ? `המשיכי במערה ×${t}` : `המשך במערה ×${t}`,
             card_practiced: (c) => `תורגלו <bdi dir="ltr">${c}/11</bdi>`,
-            card_mastered: '★ הושלם',
+            card_mastered: (g) => g === 'female' ? '★ אלופת המערה' : '★ אלוף המערה',
             card_best: (val) => `שיא: <bdi dir="ltr">${val}</bdi>`,
             card_all_tables: 'כל הלוחות',
             status_locked: 'נעול',
-            status_not_encountered: 'לא הופיע במסע',
+            status_not_encountered: 'לא הופיע בהרפתקה',
             status_not_practiced: 'לא תורגל',
-            conf_lvl_0: 'לומד',
+            conf_lvl_0: (g) => g === 'female' ? 'לומדת' : 'לומד',
             conf_lvl_1: (g) => g === 'female' ? 'מתקדמת' : 'מתקדם',
             conf_lvl_2: 'כמעט שם',
-            conf_lvl_3: (g) => g === 'female' ? 'שולטת' : 'שולט',
-            run_title_gauntlet: (aborted) => aborted ? 'כל הלוחות — הופסק' : 'כל הלוחות — מסע',
+            conf_lvl_3: (g) => g === 'female' ? 'אלופה' : 'אלוף',
+            run_title_gauntlet: (aborted) => aborted ? 'ההרפתקה בכל הלוחות הופסקה' : 'הרפתקה בכל הלוחות',
             run_title_cave: (name, t, aborted) => aborted
-                ? `<bdi dir="auto">${escapeHtml(name)}</bdi> — מסע הופסק`
+                ? `<bdi dir="auto">${escapeHtml(name)}</bdi> — ההרפתקה הופסקה`
                 : `<bdi dir="auto">${escapeHtml(name)}</bdi> — לוח <bdi dir="ltr">× ${t}</bdi>`,
             all_tables_title: 'כל הלוחות',
-            no_facts_yet: 'עדיין לא תורגלו שאלות.',
+            no_facts_yet: 'כאן יופיעו התרגילים אחרי התרגול הראשון.',
             single_table_title: (t) => `לוח <bdi dir="ltr">× ${t}</bdi>`,
             unlock_prompt: (g) => g === 'female'
                 ? '★ נפתח אתגר חדש! התבונני ולחצי על הבא.'
@@ -2190,7 +2191,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 : `לא בדיוק — נסה שוב את <bdi dir="ltr">${a} × ${b}</bdi>!`
         },
         en: {
-            page_title: 'Multiplication Quest',
+            page_title: 'Caves of Math',
             creator_title: 'Create Your Adventurer',
             label_name: 'Name',
             label_gender: 'Gender',
@@ -2222,7 +2223,7 @@ document.addEventListener('DOMContentLoaded', () => {
             acc_bandana: 'Bandana',
             acc_banana: 'Banana (Offhand)',
             btn_enter_caves: 'Enter the Cave Map',
-            caves_title: 'Multiplication Caves',
+            caves_title: 'Caves of Math',
             cave_subtitle: (name) => `Ready, <bdi dir="auto">${escapeHtml(name)}</bdi>? Clear the cave path to visit the Sorceress's House!`,
             grandmaster_banner: 'Grandmaster! All 11 Caves Mastered!',
             reset_confirm_msg: 'Reset all stats and cave progress?',
@@ -2230,7 +2231,9 @@ document.addEventListener('DOMContentLoaded', () => {
             btn_cancel: 'Cancel',
             btn_got_it: 'Got it!',
             quit_title: 'Exit Game',
-            quit_msg: 'Press Back again to exit Multiplication Quest.',
+            quit_msg: 'Leave the game now?',
+            quit_finish_msg: 'Use your device’s Back button or close this window to finish exiting.',
+            btn_quit_confirm: 'Exit Game',
             abort_title: 'Abort Run?',
             abort_msg: 'Are you sure you want to abort the current run?',
             btn_abort_confirm: 'Abort Run',
@@ -3211,7 +3214,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 0: Pastel Orange ("Learning" / "לומד")
     // 1: Pastel Yellow ("Making progress" / "מתקדם")
     // 2: Pastel Teal ("Almost there" / "כמעט שם")
-    // 3: Pastel Green ("Mastered" / "שולט")
+    // 3: Pastel Green ("Mastered" / "אלוף")
     function formatUnifiedFactRow(confidence, succeeded, missed, options = {}) {
         const { locked = false, notEncountered = false } = options;
         const total = succeeded + missed;
@@ -3276,8 +3279,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let quest = {};
 
     function applyLanguage() {
+        document.getElementById('app').lang = settings.language;
         document.documentElement.lang = settings.language;
-        document.documentElement.dir = 'ltr';
         document.title = tStr('page_title');
 
         document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -3601,11 +3604,25 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 3200);
     }
 
-    // --- NAVIGATION & SINGLE-SENTINEL BACK BUTTON HANDLING ---
+    // --- NAVIGATION & BACK BUTTON HANDLING ---
     let activeModalType = null; // 'quit' | 'abort' | 'tip' | null
-    let backSentinelArmed = false;
+    let backSentinelArmed = Boolean(window.history.state?.mathQuestSentinel);
+    const standaloneApp = window.matchMedia('(display-mode: standalone)').matches;
+    const useCloseWatcher = standaloneApp && typeof window.CloseWatcher === 'function';
+    let backWatcher = null;
+    let exitRequested = false;
 
-    function armHistorySentinel() {
+    function armBackHandler() {
+        if (exitRequested) return;
+        if (useCloseWatcher) {
+            if (backWatcher) return;
+            backWatcher = new window.CloseWatcher();
+            backWatcher.addEventListener('close', () => {
+                backWatcher = null;
+                handleBack();
+            }, { once: true });
+            return;
+        }
         if (backSentinelArmed) return;
         try {
             window.history.pushState({ mathQuestSentinel: true }, '', window.location.href);
@@ -3691,7 +3708,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function openConfirmModal(type) {
         activeModalType = type;
         if (type === 'quit') {
-            document.getElementById('quit-modal-msg').textContent = tStr('quit_msg', hero.gender);
+            document.getElementById('quit-modal-msg').textContent = tStr('quit_msg');
+            document.getElementById('btn-quit-confirm').hidden = false;
             document.getElementById('modal-quit').classList.add('active');
         } else if (type === 'abort') {
             document.getElementById('abort-modal-msg').textContent = tStr('abort_msg', hero.gender);
@@ -3715,19 +3733,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         document.getElementById(id).classList.add('active');
-        armHistorySentinel();
+        armBackHandler();
     }
 
-    window.addEventListener('popstate', () => {
-        backSentinelArmed = false;
-
-        if (activeModalType === 'quit') {
-            return;
-        }
-
-        if (activeModalType === 'abort' || activeModalType === 'tip') {
+    function handleBack() {
+        if (exitRequested) return;
+        armBackHandler();
+        if (activeModalType) {
             closeActiveModal();
-            armHistorySentinel();
             return;
         }
 
@@ -3746,22 +3759,52 @@ document.addEventListener('DOMContentLoaded', () => {
         if (currentScreen === 'screen-caves') {
             openConfirmModal('quit');
         }
+    }
+
+    window.addEventListener('popstate', () => {
+        backSentinelArmed = Boolean(window.history.state?.mathQuestSentinel);
+        handleBack();
     });
 
+    function exitGame() {
+        exitRequested = true;
+        backWatcher?.destroy();
+        backWatcher = null;
+
+        if (window.top === window && (standaloneApp || window.history.length === 1 || window.opener)) {
+            window.close();
+            if (window.closed) return;
+        }
+
+        document.getElementById('quit-modal-msg').textContent = tStr('quit_finish_msg');
+        document.getElementById('btn-quit-confirm').hidden = true;
+
+        if (window.top === window) {
+            const stepsToPreviousPage = backSentinelArmed ? 2 : 1;
+            if (!useCloseWatcher && window.history.length > stepsToPreviousPage) {
+                window.history.go(-stepsToPreviousPage);
+            } else if (backSentinelArmed) {
+                // Remove the guard so the device can handle the next Back press.
+                window.history.back();
+            }
+        }
+    }
+
+    document.getElementById('btn-quit-confirm').addEventListener('click', exitGame);
+
     document.getElementById('btn-quit-cancel').addEventListener('click', () => {
+        exitRequested = false;
         closeActiveModal();
-        armHistorySentinel();
+        armBackHandler();
     });
 
     document.getElementById('btn-abort-cancel').addEventListener('click', () => {
         closeActiveModal();
-        armHistorySentinel();
     });
 
     document.getElementById('btn-abort-confirm').addEventListener('click', () => {
         closeActiveModal();
         finishQuest(true);
-        armHistorySentinel();
     });
 
     document.getElementById('btn-open-tip').addEventListener('click', () => {
@@ -3770,13 +3813,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('btn-tip-close').addEventListener('click', () => {
         closeActiveModal();
-        armHistorySentinel();
     });
 
     document.getElementById('modal-tip').addEventListener('click', (e) => {
         if (e.target.id === 'modal-tip') {
             closeActiveModal();
-            armHistorySentinel();
         }
     });
 
@@ -3829,7 +3870,7 @@ document.addEventListener('DOMContentLoaded', () => {
             let statusText = tStr('card_practiced', practicedCount);
             if (mastered) {
                 cardClass += ' mastered';
-                statusText = tStr('card_mastered');
+                statusText = tStr('card_mastered', hero.gender);
             } else if (completed) {
                 cardClass += ' completed';
             }
