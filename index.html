@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="./manifest.webmanifest">
-    <link rel="apple-touch-icon" href="./icon-192.png">
+    <link rel="apple-touch-icon" href="./icon-192.png?v=3">
     <title>Caves of Math</title>
     <style>
         :root {
@@ -1787,7 +1787,20 @@
                     <option value="wizard-hat" data-i18n="acc_wizard">כובע מכשף</option>
                     <option value="crown" data-i18n="acc_crown">זר פרחים</option>
                     <option value="bandana" data-i18n="acc_bandana">בנדנה</option>
-                    <option value="banana" data-i18n="acc_banana">בננה (יד משנית)</option>
+                </select>
+            </div>
+
+            <div class="control-box">
+                <label for="offhand" data-i18n="label_offhand">פריט ליד השנייה</label>
+                <select id="offhand">
+                    <option value="none" data-i18n="acc_none">ללא</option>
+                    <option value="banana" data-i18n="offhand_banana">בננה</option>
+                    <option value="crystal" data-i18n="offhand_crystal">כדור בדולח</option>
+                    <option value="lantern" data-i18n="offhand_lantern">עששית</option>
+                    <option value="shield" data-i18n="offhand_shield">מגן עץ</option>
+                    <option value="spellbook" data-i18n="offhand_spellbook">ספר קסמים</option>
+                    <option value="mushroom" data-i18n="offhand_mushroom">פטרייה מנוקדת</option>
+                    <option value="duck" data-i18n="offhand_duck">ברווז גומי</option>
                 </select>
             </div>
         </div>
@@ -2174,7 +2187,14 @@ document.addEventListener('DOMContentLoaded', () => {
             acc_wizard: 'כובע מכשף',
             acc_crown: 'זר פרחים',
             acc_bandana: 'בנדנה',
-            acc_banana: 'בננה (יד משנית)',
+            label_offhand: 'פריט ליד השנייה',
+            offhand_banana: 'בננה',
+            offhand_crystal: 'כדור בדולח',
+            offhand_lantern: 'עששית',
+            offhand_shield: 'מגן עץ',
+            offhand_spellbook: 'ספר קסמים',
+            offhand_mushroom: 'פטרייה מנוקדת',
+            offhand_duck: 'ברווז גומי',
             btn_enter_caves: 'כניסה למפת המערות',
             caves_title: 'מערות החשבון',
             cave_subtitle: (name, g) => g === 'female'
@@ -2309,7 +2329,14 @@ document.addEventListener('DOMContentLoaded', () => {
             acc_wizard: 'Wizard Hat',
             acc_crown: 'Flower Crown',
             acc_bandana: 'Bandana',
-            acc_banana: 'Banana (Offhand)',
+            label_offhand: 'Offhand Item',
+            offhand_banana: 'Banana',
+            offhand_crystal: 'Crystal Ball',
+            offhand_lantern: 'Cave Lantern',
+            offhand_shield: 'Wooden Shield',
+            offhand_spellbook: 'Spellbook',
+            offhand_mushroom: 'Spotted Mushroom',
+            offhand_duck: 'Rubber Duck',
             btn_enter_caves: 'Enter the Cave Map',
             caves_title: 'Caves of Math',
             cave_subtitle: (name) => `Ready, <bdi dir="auto">${escapeHtml(name)}</bdi>? Clear the cave path to visit the Sorceress's House!`,
@@ -2686,7 +2713,8 @@ document.addEventListener('DOMContentLoaded', () => {
         hairStyle: 'short',
         eyeColor: '#2563eb',
         tunic: '#2563eb',
-        accessory: 'none'
+        accessory: 'none',
+        offhand: 'none'
     };
 
     const savedHero = readStorage(STORAGE_KEYS.hero);
@@ -2810,10 +2838,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return '';
     }
 
-    function renderOffhandAccessorySVG() {
-        if (hero.accessory === 'banana') {
-            return `
-            <g transform="translate(4, 67)">
+    // Item art uses the hero's right hand (on the left of the portrait) as its origin.
+    const OFFHAND_ART = {
+        banana: `
+            <g transform="translate(-22.5, -15)">
                 <svg width="26" height="28.6" viewBox="0 0 111.81 122.88" style="overflow: visible;">
                     <style type="text/css">
                         .ban-st0{fill:#7A2E00;}
@@ -2831,9 +2859,63 @@ document.addEventListener('DOMContentLoaded', () => {
                         <path class="ban-st4" d="M107.89,105.52c0.03-0.23,0.06-0.45,0.07-0.67c0.39-4.91-6.47-7.06-11.72-8.7c-0.75-0.23-1.47-0.46-1.96-0.62 l0,0c-1.47-0.48-2.9-0.97-4.27-1.46c-1.33-0.47-2.68-0.97-4.05-1.51c-9.04-3.5-16.36-7.34-22.48-11.78 c-5.86-4.25-10.61-9.05-14.71-14.64c-0.35,0.04-0.7,0.09-1.04,0.15c-3.46,0.55-6.82,1.68-10,3.33c5.88,10.9,16.51,21.85,30.07,28.9 c11.57,6.02,25.26,9.19,39.91,7.02C107.77,105.53,107.83,105.53,107.89,105.52L107.89,105.52L107.89,105.52z"/>
                     </g>
                 </svg>
-            </g>`;
-        }
-        return '';
+            </g>`,
+        crystal: `
+            <g transform="translate(3 4)" stroke-linejoin="round">
+                <circle cx="-11" cy="-8" r="13" fill="#a78bfa" opacity=".25" />
+                <circle cx="-11" cy="-8" r="10.5" fill="#818cf8" stroke="#4338ca" stroke-width="1.3" />
+                <path d="M-21-8a10 10 0 0 1 17-7c-5-1-11 3-13 7-1 2-1 4-1 5a10 10 0 0 1-3-5z" fill="#a5f3fc" opacity=".8" />
+                <path d="M-19-5c4 1 5-3 9-3s5 3 8 2c-2 5-6 7-10 6-4 0-6-2-7-5z" fill="#c4b5fd" />
+                <path d="M-15-15q-2 1-3 3" fill="none" stroke="#f0f9ff" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M-7-14v4m-2-2h4" fill="none" stroke="#fefce8" stroke-width="1.3" stroke-linecap="round" />
+            </g>`,
+        lantern: `
+            <g transform="translate(5 0) rotate(12 -9 5)" stroke-linejoin="round">
+                <path d="M-18 1v-3a9 8 0 0 1 18 0v2" fill="none" stroke="#78350f" stroke-width="2" stroke-linecap="round" />
+                <path d="M-18 4h15l2 17h-19z" fill="#fde68a" stroke="#92400e" stroke-width="1.3" />
+                <path d="M-12 18c-4 0-5-5-1-7 0 2 2 3 2 1 1-1 1-3 1-4 4 3 4 10-2 10z" fill="#f97316" />
+                <path d="M-17 4l-1 15m14-15 2 15" fill="none" stroke="#b45309" stroke-width="1.4" />
+                <rect x="-20" y="0" width="19" height="5" rx="1.5" fill="#d97706" stroke="#78350f" stroke-width="1.2" />
+                <rect x="-21" y="19" width="21" height="4" rx="1.5" fill="#b45309" stroke="#78350f" stroke-width="1.2" />
+            </g>`,
+        shield: `
+            <g transform="translate(4 0) rotate(-8 -11 0)" stroke-linejoin="round">
+                <path d="M-26-14q12 3 24 0v13c0 7-5 13-12 18-7-5-12-11-12-18z" fill="#d6d3d1" stroke="#57534e" stroke-width="1.5" />
+                <path d="M-23-10q9 2 18 0v9c0 5-3 10-9 14-6-4-9-9-9-14z" fill="#b9773b" />
+                <path d="M-18-9v14m8-14v17" stroke="#92400e" stroke-width="1.2" />
+                <circle cx="-14" cy="0" r="4.7" fill="#fbbf24" stroke="#854d0e" stroke-width="1.2" />
+                <path d="M-15.7-1.5l1.7-1 1.7 1-1.7 2.5z" fill="#fef3c7" />
+            </g>`,
+        spellbook: `
+            <g transform="rotate(-18 -11 1)" stroke-linejoin="round">
+                <rect x="-24" y="-12" width="22" height="26" rx="3" fill="#5b21b6" stroke="#3b0764" stroke-width="1.4" />
+                <path d="M-20 9h17v4h-17q-3-2 0-4z" fill="#fef3c7" stroke="#4c1d95" stroke-width="1.15" />
+                <path d="M-20-12V9" stroke="#a78bfa" stroke-width="1.5" />
+                <path d="M-12-8l1.4 3.6 3.6 1.4-3.6 1.4L-12 2l-1.4-3.6-3.6-1.4 3.6-1.4z" fill="#fde047" />
+                <path d="M-9 10v5l2-1.5 2 1.5v-5" fill="#fb7185" />
+            </g>`,
+        mushroom: `
+            <g transform="translate(6 0) rotate(-14 -10 0)" stroke-linejoin="round">
+                <path d="M-17-11h8l3 16q-5 5-11 0z" fill="#fef3c7" stroke="#a16207" stroke-width="1.3" />
+                <path d="M-27-10q1-8 8-13c8-6 17 0 20 13l-6 2h-17z" fill="#ef4444" stroke="#991b1b" stroke-width="1.3" />
+                <path d="M-27-10q13-5 28 0-6 5-14 5-8 0-14-5z" fill="#fca5a5" stroke="#991b1b" stroke-width="1.1" />
+                <ellipse cx="-17" cy="-19" rx="3.8" ry="2.4" fill="#fff7ed" />
+                <ellipse cx="-8" cy="-16" rx="2.5" ry="2" fill="#fff7ed" />
+            </g>`,
+        duck: `
+            <g transform="translate(-24 0) scale(-1 1) rotate(-5 -12 3)" stroke-linejoin="round">
+                <path d="M-24 8c-5-3-4-8-2-8l7 3c1-6 5-10 11-10C-3-7 0-4 0 0c0 3-1 5-3 6 3 5-3 9-11 9-5 0-8-3-10-7z" fill="#facc15" stroke="#a16207" stroke-width="1.2" />
+                <path d="M-1-1l5 2q1 2-2 3l-4-1z" fill="#f97316" stroke="#c2410c" stroke-width="1.1" />
+                <circle cx="-6" cy="-2" r="1.25" fill="#0f172a" />
+                <path d="M-19 7q4 5 9 1" fill="none" stroke="#b45309" stroke-width="1.2" stroke-linecap="round" />
+            </g>`
+    };
+
+    function renderOffhandItemSVG() {
+        if (!Object.hasOwn(OFFHAND_ART, hero.offhand)) return '';
+        return `<g transform="translate(26.5 82)" data-offhand="${hero.offhand}" aria-hidden="true">
+            ${OFFHAND_ART[hero.offhand]}
+        </g>`;
     }
 
     function renderHeroSVG(size = 110) {
@@ -2919,7 +3001,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <rect x="46" y="79" width="8" height="8" rx="1" fill="#facc15" />
             <rect x="22" y="63" width="9" height="24" rx="4" fill="${hero.skin}" />
             <rect x="69" y="63" width="9" height="24" rx="4" fill="${hero.skin}" />
-            ${renderOffhandAccessorySVG()}
+            ${renderOffhandItemSVG()}
             ${renderHeldItemSVG()}
             <circle cx="50" cy="40" r="20" fill="${hero.skin}" />
             <circle cx="42" cy="40" r="3" fill="${hero.eyeColor}" />
@@ -3112,7 +3194,22 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('hero-name').value = hero.name;
     document.getElementById('adventurer-class').value = hero.heroClass;
     document.getElementById('hair-style').value = hero.hairStyle;
-    document.getElementById('accessory').value = hero.accessory;
+    let equipmentReset = false;
+    for (const field of ['accessory', 'offhand']) {
+        const select = document.getElementById(field);
+        select.value = hero[field];
+        if (select.selectedIndex === -1) {
+            hero[field] = 'none';
+            select.value = 'none';
+            equipmentReset = true;
+        }
+        select.addEventListener('change', () => {
+            hero[field] = select.value;
+            persistHero();
+            updateHeroPreviews();
+        });
+    }
+    if (equipmentReset) persistHero();
     syncGenderButtons();
 
     function setHeroGender(gender) {
@@ -3147,12 +3244,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('hair-style').addEventListener('change', (e) => {
         hero.hairStyle = e.target.value;
-        persistHero();
-        updateHeroPreviews();
-    });
-
-    document.getElementById('accessory').addEventListener('change', (e) => {
-        hero.accessory = e.target.value;
         persistHero();
         updateHeroPreviews();
     });
