@@ -1553,10 +1553,26 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
             padding: 6px 10px;
             border-radius: 8px;
             border: 1px solid rgba(15, 23, 42, 0.08);
+            color: #000;
             font-size: 0.86rem;
+        }
+
+        .fact-row > span:first-child {
+            flex-shrink: 0;
+        }
+
+        .fact-progress-summary {
+            white-space: nowrap;
+        }
+
+        .fact-run-status {
+            color: #475569;
+            font-size: 0.72rem;
+            font-weight: 600;
         }
 
         /* --- TABLE MASTERY BADGE & COPY BELOW FACTS LIST --- */
@@ -2331,7 +2347,7 @@ document.addEventListener('DOMContentLoaded', () => {
             card_best: (val) => `שיא: <bdi dir="ltr">${val}</bdi>`,
             card_all_tables: 'כל הלוחות',
             status_locked: 'נעול',
-            status_not_encountered: 'לא הופיע בהרפתקה',
+            status_not_seen_run: 'לא הופיע',
             status_not_practiced: 'לא תורגל',
             conf_lvl_0: (g) => g === 'female' ? 'לומדת' : 'לומד',
             conf_lvl_1: (g) => g === 'female' ? 'מתקדמת' : 'מתקדם',
@@ -2344,13 +2360,10 @@ document.addEventListener('DOMContentLoaded', () => {
             all_tables_title: 'כל הלוחות',
             no_facts_yet: 'כאן יופיעו התרגילים אחרי התרגול הראשון.',
             single_table_title: (t) => `לוח <bdi dir="ltr">× ${t}</bdi>`,
-            unlock_prompt: (g) => g === 'female'
-                ? '★ נפתח אתגר חדש! התבונני ולחצי על הבא.'
-                : '★ נפתח אתגר חדש! התבונן ולחץ על הבא.',
+            unlock_prompt: 'שאלה חדשה התגלתה!',
             remind_prompt: (g) => g === 'female'
                 ? 'קחי רגע לזכור את התשובה ואז לחצי על הבא.'
                 : 'קח רגע לזכור את התשובה ואז לחץ על הבא.',
-            hit_new_unlock: (a, b, ans) => `מצוין! <bdi dir="ltr">${a} × ${b} = ${ans}</bdi> — נפתח אתגר חדש!`,
             hit_after_miss: (a, b, ans) => `יפה מאוד! <bdi dir="ltr">${a} × ${b} = ${ans}</bdi>`,
             hit_clean: (a, b, ans) => `מצוין! <bdi dir="ltr">${a} × ${b} = ${ans}</bdi>`,
             walk_house: 'צועדים אל בית המכשפה...',
@@ -2482,7 +2495,7 @@ document.addEventListener('DOMContentLoaded', () => {
             card_best: (val) => `Best: <bdi dir="ltr">${val}</bdi>`,
             card_all_tables: 'All tables',
             status_locked: 'Locked',
-            status_not_encountered: 'Not encountered',
+            status_not_seen_run: 'Not seen',
             status_not_practiced: 'Not practiced',
             conf_lvl_0: 'Learning',
             conf_lvl_1: 'Making progress',
@@ -2495,9 +2508,8 @@ document.addEventListener('DOMContentLoaded', () => {
             all_tables_title: 'All tables',
             no_facts_yet: 'No questions practiced yet.',
             single_table_title: (t) => `Table <bdi dir="ltr">× ${t}</bdi>`,
-            unlock_prompt: '★ New challenge unlocked! Take a look, then tap Next.',
+            unlock_prompt: 'New question unlocked!',
             remind_prompt: 'Take your time to memorize it, then tap Next.',
-            hit_new_unlock: (a, b, ans) => `Awesome! <bdi dir="ltr">${a} × ${b} = ${ans}</bdi> — New challenge unlocked!`,
             hit_after_miss: (a, b, ans) => `Got it! <bdi dir="ltr">${a} × ${b} = ${ans}</bdi>`,
             hit_clean: (a, b, ans) => `Awesome! <bdi dir="ltr">${a} × ${b} = ${ans}</bdi>`,
             walk_house: "Walking to the Sorceress's House...",
@@ -3565,6 +3577,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     isNonTrivial: nonTrivial,
                     confidence: !nonTrivial ? MAX_CONFIDENCE : (startsUnlocked ? 0 : -1),
                     introduced: !nonTrivial ? true : false,
+                    everSeen: false,
                     correctCount: 0,
                     missCount: 0
                 };
@@ -3592,10 +3605,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     for (let m = 1; m <= 11; m++) {
                         const sf = st.facts[m];
                         if (sf && typeof sf === 'object') {
-                            fresh[t].facts[m].confidence = typeof sf.confidence === 'number' ? sf.confidence : fresh[t].facts[m].confidence;
-                            fresh[t].facts[m].introduced = typeof sf.introduced === 'boolean' ? sf.introduced : fresh[t].facts[m].introduced;
-                            fresh[t].facts[m].correctCount = typeof sf.correctCount === 'number' ? sf.correctCount : 0;
-                            fresh[t].facts[m].missCount = typeof sf.missCount === 'number' ? sf.missCount : 0;
+                            const fact = fresh[t].facts[m];
+                            fact.confidence = typeof sf.confidence === 'number' ? sf.confidence : fact.confidence;
+                            fact.introduced = typeof sf.introduced === 'boolean' ? sf.introduced : fact.introduced;
+                            fact.correctCount = typeof sf.correctCount === 'number' ? sf.correctCount : 0;
+                            fact.missCount = typeof sf.missCount === 'number' ? sf.missCount : 0;
+                            fact.everSeen = sf.everSeen === true
+                                || fact.correctCount + fact.missCount > 0
+                                || (fact.isNonTrivial && fact.introduced);
                         }
                     }
                 }
@@ -3660,10 +3677,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     loadPersistedProgress();
 
-    function getFactConfidenceLevel(a, b) {
-        const g = globalTables[a];
-        if (!g || !g.facts[b]) return 0;
-        return Math.max(0, Math.min(MAX_CONFIDENCE, g.facts[b].confidence));
+    function recordFactSeen(a, b) {
+        const fact = globalTables[a].facts[b];
+        if (fact.everSeen) return;
+        fact.everSeen = true;
+        persistTableProgress();
     }
 
     function getPracticedFactCountForTable(t) {
@@ -3690,7 +3708,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 2: Pastel Teal ("Almost there" / "כמעט שם")
     // 3: Pastel Green ("Mastered" / "אלוף")
     function formatUnifiedFactRow(confidence, succeeded, missed, options = {}) {
-        const { locked = false, notEncountered = false } = options;
+        const { locked = false, seenThisRun = false, everSeen = false } = options;
         const total = succeeded + missed;
 
         if (locked) {
@@ -3702,45 +3720,34 @@ document.addEventListener('DOMContentLoaded', () => {
             };
         }
 
-        if (notEncountered || total === 0) {
+        if (total === 0 && !seenThisRun && !everSeen) {
             return {
                 bg: '#f8fafc',
                 border: '#e2e8f0',
                 badgeCls: 'badge-unused',
-                text: notEncountered ? tStr('status_not_encountered') : tStr('status_not_practiced')
+                text: tStr('status_not_practiced')
             };
         }
 
-        const clampedConf = Math.max(0, Math.min(MAX_CONFIDENCE, confidence));
-        if (clampedConf >= 3) {
-            return {
-                bg: 'linear-gradient(90deg, #dcfce7 0%, #f0fdf4 100%)',
-                border: 'rgba(74, 222, 128, 0.55)',
-                badgeCls: 'badge-lvl-3',
-                text: `${tStr('conf_lvl_3', hero.gender)} • <bdi dir="ltr">${succeeded} / ${total}</bdi>`
-            };
-        }
-        if (clampedConf === 2) {
-            return {
-                bg: 'linear-gradient(90deg, #ccfbf1 0%, #f0fdfa 100%)',
-                border: 'rgba(45, 212, 191, 0.55)',
-                badgeCls: 'badge-lvl-2',
-                text: `${tStr('conf_lvl_2', hero.gender)} • <bdi dir="ltr">${succeeded} / ${total}</bdi>`
-            };
-        }
-        if (clampedConf === 1) {
-            return {
-                bg: 'linear-gradient(90deg, #fef9c3 0%, #fefce8 100%)',
-                border: 'rgba(250, 204, 21, 0.55)',
-                badgeCls: 'badge-lvl-1',
-                text: `${tStr('conf_lvl_1', hero.gender)} • <bdi dir="ltr">${succeeded} / ${total}</bdi>`
-            };
-        }
+        const clamped = Math.max(0, Math.min(MAX_CONFIDENCE, confidence));
+        const level = Number.isInteger(clamped) ? clamped : 0;
+        const colors = [
+            ['#ffedd5', '#fff7ed', 'rgba(251, 146, 60, 0.5)'],
+            ['#fef9c3', '#fefce8', 'rgba(250, 204, 21, 0.55)'],
+            ['#ccfbf1', '#f0fdfa', 'rgba(45, 212, 191, 0.55)'],
+            ['#dcfce7', '#f0fdf4', 'rgba(74, 222, 128, 0.55)']
+        ];
+        const [startColor, endColor, border] = colors[level];
+        const label = tStr(`conf_lvl_${level}`, hero.gender);
+        const score = `<bdi dir="ltr">${succeeded} / ${total}</bdi>`;
+        const detail = seenThisRun || total > 0
+            ? score
+            : `<bdi class="fact-run-status">${tStr('status_not_seen_run')}</bdi>`;
         return {
-            bg: 'linear-gradient(90deg, #ffedd5 0%, #fff7ed 100%)',
-            border: 'rgba(251, 146, 60, 0.5)',
-            badgeCls: 'badge-lvl-0',
-            text: `${tStr('conf_lvl_0', hero.gender)} • <bdi dir="ltr">${succeeded} / ${total}</bdi>`
+            bg: `linear-gradient(90deg, ${startColor} 0%, ${endColor} 100%)`,
+            border,
+            badgeCls: `badge-lvl-${level}`,
+            text: `<bdi class="fact-progress-summary" dir="ltr">${detail} • <bdi>${label}</bdi></bdi>`
         };
     }
 
@@ -3873,8 +3880,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('stat-mastered-lbl').textContent = tStr('lbl_facts_encountered');
 
                 r.facts.forEach(f => {
-                    const liveConf = getFactConfidenceLevel(f.a, f.b);
-                    const fmt = formatUnifiedFactRow(liveConf, f.runCorrect, f.runMissCount);
+                    const gf = globalTables[f.a].facts[f.b];
+                    const fmt = formatUnifiedFactRow(gf.confidence, f.runCorrect, f.runMissCount, {
+                        locked: gf.confidence < 0 || !gf.introduced,
+                        seenThisRun: true
+                    });
                     const row = document.createElement('div');
                     row.className = 'fact-row';
                     row.style.background = fmt.bg;
@@ -3892,11 +3902,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('stat-mastered-lbl').textContent = tStr('lbl_facts_encountered');
 
                 r.facts.forEach(f => {
-                    const liveConf = getFactConfidenceLevel(f.a, f.b);
-                    const encountered = (f.runCorrect + f.runMissCount) > 0;
-                    const fmt = formatUnifiedFactRow(liveConf, f.runCorrect, f.runMissCount, {
+                    const gf = globalTables[f.a].facts[f.b];
+                    const fmt = formatUnifiedFactRow(gf.confidence, f.runCorrect, f.runMissCount, {
                         locked: Boolean(f.locked),
-                        notEncountered: !f.locked && !encountered
+                        seenThisRun: f.seenThisRun ?? (f.runCorrect + f.runMissCount > 0),
+                        everSeen: gf.everSeen
                     });
                     const row = document.createElement('div');
                     row.className = 'fact-row';
@@ -4819,6 +4829,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 missCount: gf.missCount,
                 runCorrect: 0,
                 runMissCount: 0,
+                seenThisRun: false,
                 wasWrongOnCurrent: false
             });
         }
@@ -4991,7 +5002,7 @@ document.addEventListener('DOMContentLoaded', () => {
             `<span class="rainbow-text">${fact.a} × ${fact.b} = ${fact.ans}</span>`;
         const feedback = document.getElementById('feedback-bar');
         feedback.style.color = '#0284c7';
-        feedback.innerHTML = `<span class="rainbow-text">${tStr('unlock_prompt', hero.gender)}</span>`;
+        feedback.innerHTML = `<span class="rainbow-text"><span aria-hidden="true">★</span> ${tStr('unlock_prompt')}</span>`;
         setQuestionRowActionMode('next-unlock');
         launchConfetti('game-confetti-layer', 26);
         saveGlobalTableState();
@@ -5083,6 +5094,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             quest.currentFact = chosen;
+            recordFactSeen(chosen.a, chosen.b);
             quest.lastKey = `${chosen.a}x${chosen.b}`;
             quest.inputStr = '';
             updateQuestionDisplay();
@@ -5113,6 +5125,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         chosenFact.wasWrongOnCurrent = false;
+        chosenFact.seenThisRun = true;
+        recordFactSeen(chosenFact.a, chosenFact.b);
         quest.currentFact = chosenFact;
         quest.lastMultiplier = chosenFact.b;
         quest.inputStr = '';
@@ -5292,13 +5306,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             feedback.style.color = 'var(--success)';
-            if (newlyUnlockedFact) {
-                feedback.innerHTML = tStr('hit_new_unlock', f.a, f.b, f.ans);
-            } else if (wrongOnThisTurn) {
-                feedback.innerHTML = tStr('hit_after_miss', f.a, f.b, f.ans);
-            } else {
-                feedback.innerHTML = tStr('hit_clean', f.a, f.b, f.ans);
-            }
+            feedback.innerHTML = tStr(wrongOnThisTurn ? 'hit_after_miss' : 'hit_clean', f.a, f.b, f.ans);
 
             if (quest.phase === 'journey') {
                 const lostPipIndex = quest.hitsNeeded - 1;
@@ -5427,7 +5435,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        const runEncounteredCount = quest.facts.filter(f => f.runCorrect + f.runMissCount > 0).length;
+        const runEncounteredCount = quest.facts.filter(f => f.seenThisRun).length;
 
         lastRunReport = {
             mode: 'cave',
@@ -5440,6 +5448,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 b: f.b,
                 ans: f.ans,
                 locked: f.confidence < 0 || !f.introduced,
+                seenThisRun: f.seenThisRun,
                 runCorrect: f.runCorrect,
                 runMissCount: f.runMissCount
             }))
