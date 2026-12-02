@@ -780,6 +780,10 @@
             margin-bottom: 12px;
         }
 
+        #btn-back-from-settings {
+            width: 100%;
+        }
+
         .settings-section-title {
             font-size: 0.82rem;
             font-weight: 800;
@@ -1265,8 +1269,18 @@
             margin-bottom: 8px;
         }
 
+        .question-actions {
+            display: grid;
+        }
+
+        .question-actions > button {
+            grid-area: 1 / 1;
+            place-self: stretch;
+        }
+
         .question-box {
-            flex: 1 1 auto;
+            flex: 1 1 0;
+            min-width: 0;
             background: #eff6ff;
             border: 2px solid var(--primary);
             border-radius: 10px;
@@ -1282,7 +1296,7 @@
 
         .question-box.new-unlock-mode {
             background: linear-gradient(135deg, #ecfeff 0%, #f0fdf4 50%, #fdf2f8 100%);
-            border: 2.5px solid #38bdf8;
+            border-color: #38bdf8;
             box-shadow: 0 3px 12px rgba(56, 189, 248, 0.28);
         }
 
@@ -1312,8 +1326,12 @@
             box-shadow: none;
         }
 
+        .math-panel.next-only-state .btn-remind {
+            visibility: hidden;
+        }
+
         .btn-inline-next {
-            display: none;
+            visibility: hidden;
             background: #2563eb;
             color: white;
             border: 2px solid #93c5fd;
@@ -1328,7 +1346,7 @@
         }
 
         .btn-inline-next.active {
-            display: inline-block;
+            visibility: visible;
             animation: nextOutlineGlow 1.35s ease-in-out infinite;
         }
 
@@ -1879,7 +1897,7 @@
                 </button>
             </div>
         </div>
-        <div class="subtitle" id="cave-subtitle">מוכן, <bdi dir="auto">שחקן</bdi>? עבור בשביל המערה כדי להגיע לבית המכשפה!</div>
+        <div class="subtitle" id="cave-subtitle">מוכן, <bdi dir="auto">שחקן</bdi>? אולי יום אחד תמצא במערות שלי את האוצר הסודי של הקוסמת קוסמובריה!</div>
 
         <button type="button" class="all-master-banner" id="all-master-banner" aria-haspopup="dialog"
             aria-controls="modal-grandmaster">
@@ -2061,8 +2079,10 @@
             <div class="feedback-bar" id="feedback-bar">פתור את התרגיל כדי לתקוף!</div>
             <div class="question-row">
                 <div class="question-box" id="question-box">1 × 1 = ?</div>
-                <button class="btn-remind" id="btn-remind" data-i18n="btn_remind">הזכר לי</button>
-                <button class="btn-inline-next" id="btn-inline-next" data-i18n="btn_next">הבא</button>
+                <div class="question-actions">
+                    <button class="btn-remind" id="btn-remind" data-i18n="btn_remind">הזכר לי</button>
+                    <button class="btn-inline-next" id="btn-inline-next" data-i18n="btn_next">הבא</button>
+                </div>
             </div>
 
             <div class="keypad" id="keypad">
@@ -2258,8 +2278,8 @@ document.addEventListener('DOMContentLoaded', () => {
             btn_enter_caves: 'כניסה למפת המערות',
             caves_title: 'מערות החשבון',
             cave_subtitle: (name, g) => g === 'female'
-                ? `מוכנה, <bdi dir="auto">${escapeHtml(name)}</bdi>? עברי בשביל המערה כדי להגיע לבית המכשפה!`
-                : `מוכן, <bdi dir="auto">${escapeHtml(name)}</bdi>? עבור בשביל המערה כדי להגיע לבית המכשפה!`,
+                ? `מוכנה, <bdi dir="auto">${escapeHtml(name)}</bdi>? אולי יום אחד תמצאי במערות שלי את האוצר הסודי של הקוסמת קוסמובריה!`
+                : `מוכן, <bdi dir="auto">${escapeHtml(name)}</bdi>? אולי יום אחד תמצא במערות שלי את האוצר הסודי של הקוסמת קוסמובריה!`,
             grandmaster_banner: (g) => g === 'female'
                 ? 'אלופת על! כל 11 המערות הושלמו!'
                 : 'אלוף על! כל 11 המערות הושלמו!',
@@ -2413,7 +2433,7 @@ document.addEventListener('DOMContentLoaded', () => {
             offhand_duck: 'Rubber Duck',
             btn_enter_caves: 'Enter the Cave Map',
             caves_title: 'Caves of Math',
-            cave_subtitle: (name) => `Ready, <bdi dir="auto">${escapeHtml(name)}</bdi>? Clear the cave path to visit the Sorceress's House!`,
+            cave_subtitle: (name) => `Ready, <bdi dir="auto">${escapeHtml(name)}</bdi>? In my caves, you may one day find Sorceress Cosmobaria’s secret treasure!`,
             grandmaster_banner: 'Grandmaster! All 11 Caves Mastered!',
             grandmaster_title: 'The Cave Treasure',
             grandmaster_chest_label: 'Open the treasure chest',
@@ -3569,15 +3589,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const factMap = {};
             for (let m = 1; m <= 11; m++) {
                 const nonTrivial = isFactNonTrivial(t, m);
-                const startsUnlocked = !nonTrivial || m === 3;
                 factMap[m] = {
                     a: t,
                     b: m,
                     ans: t * m,
                     isNonTrivial: nonTrivial,
-                    confidence: !nonTrivial ? MAX_CONFIDENCE : (startsUnlocked ? 0 : -1),
+                    confidence: nonTrivial ? -1 : MAX_CONFIDENCE,
                     introduced: !nonTrivial ? true : false,
-                    everSeen: false,
                     correctCount: 0,
                     missCount: 0
                 };
@@ -3610,9 +3628,11 @@ document.addEventListener('DOMContentLoaded', () => {
                             fact.introduced = typeof sf.introduced === 'boolean' ? sf.introduced : fact.introduced;
                             fact.correctCount = typeof sf.correctCount === 'number' ? sf.correctCount : 0;
                             fact.missCount = typeof sf.missCount === 'number' ? sf.missCount : 0;
-                            fact.everSeen = sf.everSeen === true
-                                || fact.correctCount + fact.missCount > 0
-                                || (fact.isNonTrivial && fact.introduced);
+                            if (fact.isNonTrivial && !fact.introduced && fact.confidence === 0
+                                && fact.correctCount === 0 && fact.missCount === 0) {
+                                // Older saves could queue an unlock before showing the discovery.
+                                fact.confidence = -1;
+                            }
                         }
                     }
                 }
@@ -3677,13 +3697,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     loadPersistedProgress();
 
-    function recordFactSeen(a, b) {
-        const fact = globalTables[a].facts[b];
-        if (fact.everSeen) return;
-        fact.everSeen = true;
-        persistTableProgress();
-    }
-
     function getPracticedFactCountForTable(t) {
         const g = globalTables[t];
         let count = 0;
@@ -3708,7 +3721,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 2: Pastel Teal ("Almost there" / "כמעט שם")
     // 3: Pastel Green ("Mastered" / "אלוף")
     function formatUnifiedFactRow(confidence, succeeded, missed, options = {}) {
-        const { locked = false, seenThisRun = false, everSeen = false } = options;
+        const { locked = false, practicedBefore = false } = options;
         const total = succeeded + missed;
 
         if (locked) {
@@ -3720,7 +3733,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
         }
 
-        if (total === 0 && !seenThisRun && !everSeen) {
+        if (total === 0 && !practicedBefore) {
             return {
                 bg: '#f8fafc',
                 border: '#e2e8f0',
@@ -3740,7 +3753,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const [startColor, endColor, border] = colors[level];
         const label = tStr(`conf_lvl_${level}`, hero.gender);
         const score = `<bdi dir="ltr">${succeeded} / ${total}</bdi>`;
-        const detail = seenThisRun || total > 0
+        const detail = total > 0
             ? score
             : `<bdi class="fact-run-status">${tStr('status_not_seen_run')}</bdi>`;
         return {
@@ -3882,8 +3895,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 r.facts.forEach(f => {
                     const gf = globalTables[f.a].facts[f.b];
                     const fmt = formatUnifiedFactRow(gf.confidence, f.runCorrect, f.runMissCount, {
-                        locked: gf.confidence < 0 || !gf.introduced,
-                        seenThisRun: true
+                        locked: gf.confidence < 0 || !gf.introduced
                     });
                     const row = document.createElement('div');
                     row.className = 'fact-row';
@@ -3905,8 +3917,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const gf = globalTables[f.a].facts[f.b];
                     const fmt = formatUnifiedFactRow(gf.confidence, f.runCorrect, f.runMissCount, {
                         locked: Boolean(f.locked),
-                        seenThisRun: f.seenThisRun ?? (f.runCorrect + f.runMissCount > 0),
-                        everSeen: gf.everSeen
+                        practicedBefore: gf.correctCount + gf.missCount > 0
                     });
                     const row = document.createElement('div');
                     row.className = 'fact-row';
@@ -4745,25 +4756,13 @@ document.addEventListener('DOMContentLoaded', () => {
         return fisherYatesShuffle(deck);
     }
 
-    function checkAndUnlockNextNonTrivialFact() {
-        if (quest.mode !== 'cave') return null;
-        const unlockedNonTrivial = quest.facts.filter(f => f.isNonTrivial && f.confidence >= 0);
-        if (unlockedNonTrivial.length === 0) return null;
+    function findNextFactToDiscover() {
+        const hasUnmasteredFact = quest.facts.some(fact => fact.confidence >= 0 && fact.confidence < MAX_CONFIDENCE);
+        if (hasUnmasteredFact) return null;
 
-        const allReady = unlockedNonTrivial.every(f => f.confidence >= MAX_CONFIDENCE);
-        if (!allReady) return null;
-
-        const orderedMultipliers = getUnlockOrderForTable(quest.table);
-        for (const m of orderedMultipliers) {
-            const candidate = quest.facts[m - 1];
-            if (candidate && candidate.isNonTrivial && candidate.confidence === -1) {
-                candidate.confidence = 0;
-                candidate.introduced = false;
-                quest.deckQueue = buildConfidenceQueue(quest.facts);
-                return candidate;
-            }
-        }
-        return null;
+        const order = getUnlockOrderForTable(quest.table);
+        return order.map(multiplier => quest.facts[multiplier - 1])
+            .find(fact => fact.confidence < 0) ?? null;
     }
 
     function setQuestionRowActionMode(mode) {
@@ -4773,28 +4772,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const mathPanel = document.getElementById('math-panel');
         const keypadKeys = document.querySelectorAll('#keypad .key');
 
-        qBox.classList.remove('new-unlock-mode');
-
-        if (mode === 'next-remind' || mode === 'next-unlock') {
-            remindBtn.style.display = 'none';
-            remindBtn.disabled = true;
-            nextBtn.classList.add('active');
-            mathPanel.classList.add('next-only-state');
-            keypadKeys.forEach(k => {
-                k.disabled = true;
-            });
-            if (mode === 'next-unlock') {
-                qBox.classList.add('new-unlock-mode');
-            }
-        } else {
-            remindBtn.style.display = '';
-            remindBtn.disabled = false;
-            nextBtn.classList.remove('active');
-            mathPanel.classList.remove('next-only-state');
-            keypadKeys.forEach(k => {
-                k.disabled = false;
-            });
-        }
+        const showNext = mode === 'next-remind' || mode === 'next-unlock';
+        qBox.classList.toggle('new-unlock-mode', mode === 'next-unlock');
+        remindBtn.disabled = showNext;
+        nextBtn.disabled = !showNext;
+        nextBtn.classList.toggle('active', showNext);
+        mathPanel.classList.toggle('next-only-state', showNext);
+        keypadKeys.forEach(key => {
+            key.disabled = showNext;
+        });
     }
 
     function advanceFromInlineNext() {
@@ -4802,6 +4788,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const feedback = document.getElementById('feedback-bar');
         feedback.style.color = 'var(--text-dark)';
         feedback.textContent = tStr('prompt_solve', hero.gender);
+        if (quest.awaitingNextMode === 'unlock') {
+            quest.awaitingNextMode = null;
+            quest.isDiscoveryTurn = true;
+            setQuestionRowActionMode('normal');
+            updateQuestionDisplay();
+            return;
+        }
         pickNextQuestion(false);
     }
 
@@ -4829,7 +4822,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 missCount: gf.missCount,
                 runCorrect: 0,
                 runMissCount: 0,
-                seenThisRun: false,
                 wasWrongOnCurrent: false
             });
         }
@@ -4992,9 +4984,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('hud-streak').innerHTML = tStr('hud_streak', quest.streak);
     }
 
-    function presentFactForFirstTimeUnlock(fact) {
-        fact.introduced = true;
-        fact.wasWrongOnCurrent = false;
+    function presentFactForDiscovery(fact) {
+        quest.currentFact = fact;
         quest.awaitingNextMode = 'unlock';
         quest.inputStr = '';
 
@@ -5005,7 +4996,6 @@ document.addEventListener('DOMContentLoaded', () => {
         feedback.innerHTML = `<span class="rainbow-text"><span aria-hidden="true">★</span> ${tStr('unlock_prompt')}</span>`;
         setQuestionRowActionMode('next-unlock');
         launchConfetti('game-confetti-layer', 26);
-        saveGlobalTableState();
     }
 
     function updateGlobalFactStats(a, b, isCleanHit, isMiss) {
@@ -5039,7 +5029,11 @@ document.addEventListener('DOMContentLoaded', () => {
         writeStorage(STORAGE_KEYS.gauntlet, gauntletState);
     }
 
-    function pickNextQuestion(keepCurrentOnRetry = false, forcedFirstFact = null) {
+    function pickNextQuestion(keepCurrentOnRetry = false, discovery = null) {
+        if (discovery) {
+            presentFactForDiscovery(discovery);
+            return;
+        }
         quest.awaitingNextMode = null;
         setQuestionRowActionMode('normal');
 
@@ -5050,6 +5044,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        quest.isDiscoveryTurn = false;
         if (quest.mode === 'gauntlet') {
             quest.turnsSinceMistakePull++;
             let chosen = null;
@@ -5094,47 +5089,29 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             quest.currentFact = chosen;
-            recordFactSeen(chosen.a, chosen.b);
             quest.lastKey = `${chosen.a}x${chosen.b}`;
             quest.inputStr = '';
             updateQuestionDisplay();
             return;
         }
 
-        let chosenFact = forcedFirstFact;
+        if (quest.deckQueue.length === 0) {
+            quest.deckQueue = buildConfidenceQueue(quest.facts);
+        }
 
-        if (!chosenFact) {
-            const unintroduced = quest.facts.find(f => f.confidence >= 0 && !f.introduced);
-            if (unintroduced) {
-                chosenFact = unintroduced;
-            } else {
-                if (quest.deckQueue.length === 0) {
-                    quest.deckQueue = buildConfidenceQueue(quest.facts);
-                }
-
-                if (quest.deckQueue.length > 1 && quest.deckQueue[0] === quest.lastMultiplier) {
-                    const altIdx = quest.deckQueue.findIndex(m => m !== quest.lastMultiplier);
-                    if (altIdx > 0) {
-                        [quest.deckQueue[0], quest.deckQueue[altIdx]] = [quest.deckQueue[altIdx], quest.deckQueue[0]];
-                    }
-                }
-
-                const nextMult = quest.deckQueue.shift();
-                chosenFact = quest.facts[nextMult - 1];
+        if (quest.deckQueue.length > 1 && quest.deckQueue[0] === quest.lastMultiplier) {
+            const altIdx = quest.deckQueue.findIndex(multiplier => multiplier !== quest.lastMultiplier);
+            if (altIdx > 0) {
+                [quest.deckQueue[0], quest.deckQueue[altIdx]] = [quest.deckQueue[altIdx], quest.deckQueue[0]];
             }
         }
 
+        const nextMultiplier = quest.deckQueue.shift();
+        const chosenFact = quest.facts[nextMultiplier - 1];
         chosenFact.wasWrongOnCurrent = false;
-        chosenFact.seenThisRun = true;
-        recordFactSeen(chosenFact.a, chosenFact.b);
         quest.currentFact = chosenFact;
         quest.lastMultiplier = chosenFact.b;
         quest.inputStr = '';
-
-        if (!chosenFact.introduced) {
-            presentFactForFirstTimeUnlock(chosenFact);
-            return;
-        }
 
         updateQuestionDisplay();
     }
@@ -5142,7 +5119,13 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateQuestionDisplay() {
         const f = quest.currentFact;
         const shownInput = quest.inputStr === '' ? '?' : quest.inputStr;
-        document.getElementById('question-box').textContent = `${f.a} × ${f.b} = ${shownInput}`;
+        const questionBox = document.getElementById('question-box');
+        const expression = `${f.a} × ${f.b} = ${shownInput}`;
+        if (quest.isDiscoveryTurn) {
+            questionBox.innerHTML = `<span class="rainbow-text">${expression}</span>`;
+        } else {
+            questionBox.textContent = expression;
+        }
     }
 
     function spawnClassProjectile() {
@@ -5220,6 +5203,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 950);
     }
 
+    function setCaveFactConfidence(fact, confidence) {
+        if (fact.confidence < 0) {
+            fact.introduced = true;
+            quest.lastMultiplier = fact.b;
+        }
+        fact.confidence = confidence;
+    }
+
     // --- REMIND ME & INLINE NEXT BUTTONS ---
     document.getElementById('btn-remind').addEventListener('click', () => {
         if (quest.locked || quest.awaitingNextMode || !quest.currentFact) return;
@@ -5236,12 +5227,13 @@ document.addEventListener('DOMContentLoaded', () => {
             updateGlobalFactStats(f.a, f.b, false, true);
             queueMistakeOnceForTurn(f);
         } else {
-            f.confidence = 0;
+            setCaveFactConfidence(f, 0);
             saveGlobalTableState();
             quest.deckQueue = buildConfidenceQueue(quest.facts);
         }
 
-        document.getElementById('question-box').textContent = `${f.a} × ${f.b} = ${f.ans}`;
+        quest.inputStr = String(f.ans);
+        updateQuestionDisplay();
         const feedback = document.getElementById('feedback-bar');
         feedback.style.color = '#b45309';
         feedback.textContent = tStr('remind_prompt', hero.gender);
@@ -5281,6 +5273,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function evaluateAnswer(userAns) {
         quest.locked = true;
         const f = quest.currentFact;
+        const firstDiscoveryAttempt = quest.mode === 'cave' && f.confidence < 0;
         quest.totalAttempts++;
 
         const feedback = document.getElementById('feedback-bar');
@@ -5294,15 +5287,18 @@ document.addEventListener('DOMContentLoaded', () => {
             quest.streak++;
             quest.stepsCompleted++;
 
-            let newlyUnlockedFact = null;
+            let nextDiscovery = null;
             if (quest.mode === 'gauntlet') {
                 updateGlobalFactStats(f.a, f.b, !wrongOnThisTurn, false);
             } else {
-                if (!wrongOnThisTurn) {
+                if (firstDiscoveryAttempt) {
+                    setCaveFactConfidence(f, 1);
+                    quest.deckQueue = buildConfidenceQueue(quest.facts);
+                } else if (!wrongOnThisTurn) {
                     f.confidence = Math.min(MAX_CONFIDENCE, f.confidence + 1);
                 }
                 saveGlobalTableState();
-                newlyUnlockedFact = checkAndUnlockNextNonTrivialFact();
+                nextDiscovery = findNextFactToDiscover();
             }
 
             feedback.style.color = 'var(--success)';
@@ -5332,7 +5328,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             setupEncounterVisuals(true, -1);
                             triggerWalkAnimation(() => {
                                 quest.locked = false;
-                                pickNextQuestion(false, newlyUnlockedFact);
+                                pickNextQuestion(false, nextDiscovery);
                             });
                         } else {
                             quest.hitsNeeded = 3;
@@ -5341,12 +5337,12 @@ document.addEventListener('DOMContentLoaded', () => {
                             setupEncounterVisuals(true, -1);
                             triggerWalkAnimation(() => {
                                 quest.locked = false;
-                                pickNextQuestion(false, newlyUnlockedFact);
+                                pickNextQuestion(false, nextDiscovery);
                             });
                         }
                     } else {
                         quest.locked = false;
-                        pickNextQuestion(false, newlyUnlockedFact);
+                        pickNextQuestion(false, nextDiscovery);
                     }
                 } else {
                     if (quest.houseQuestionsLeft <= 0) {
@@ -5354,7 +5350,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         finishQuest(false);
                     } else {
                         quest.locked = false;
-                        pickNextQuestion(false, newlyUnlockedFact);
+                        pickNextQuestion(false, nextDiscovery);
                     }
                 }
             });
@@ -5369,7 +5365,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 updateGlobalFactStats(f.a, f.b, false, true);
                 queueMistakeOnceForTurn(f);
             } else {
-                f.confidence = 0;
+                setCaveFactConfidence(f, 0);
                 saveGlobalTableState();
                 quest.deckQueue = buildConfidenceQueue(quest.facts);
             }
@@ -5398,7 +5394,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     gauntletState.bestAccuracy = accuracy;
                 }
             }
-            const runFacts = Object.values(quest.factsByKey);
+            const runFacts = Object.values(quest.factsByKey).filter(f => f.runCorrect + f.runMissCount > 0);
 
             lastRunReport = {
                 mode: 'gauntlet',
@@ -5435,7 +5431,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        const runEncounteredCount = quest.facts.filter(f => f.seenThisRun).length;
+        const runEncounteredCount = quest.facts.filter(f => f.runCorrect + f.runMissCount > 0).length;
 
         lastRunReport = {
             mode: 'cave',
@@ -5448,7 +5444,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 b: f.b,
                 ans: f.ans,
                 locked: f.confidence < 0 || !f.introduced,
-                seenThisRun: f.seenThisRun,
                 runCorrect: f.runCorrect,
                 runMissCount: f.runMissCount
             }))
