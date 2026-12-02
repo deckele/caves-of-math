@@ -1289,9 +1289,22 @@
             font-size: clamp(1.3rem, 4.8vw, 1.72rem);
             font-weight: 800;
             color: var(--text-dark);
-            letter-spacing: 1.2px;
+            --question-letter-spacing: 1.2px;
+            letter-spacing: var(--question-letter-spacing);
             transition: background-color 0.2s, border-color 0.2s;
             direction: ltr;
+        }
+
+        .question-equation {
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .question-answer {
+            display: inline-block;
+            width: calc(3ch + 3 * var(--question-letter-spacing));
+            text-align: left;
+            font-variant-numeric: tabular-nums;
         }
 
         .question-box.new-unlock-mode {
@@ -4989,8 +5002,7 @@ document.addEventListener('DOMContentLoaded', () => {
         quest.awaitingNextMode = 'unlock';
         quest.inputStr = '';
 
-        document.getElementById('question-box').innerHTML =
-            `<span class="rainbow-text">${fact.a} × ${fact.b} = ${fact.ans}</span>`;
+        updateQuestionDisplay(fact.ans);
         const feedback = document.getElementById('feedback-bar');
         feedback.style.color = '#0284c7';
         feedback.innerHTML = `<span class="rainbow-text"><span aria-hidden="true">★</span> ${tStr('unlock_prompt')}</span>`;
@@ -5116,16 +5128,11 @@ document.addEventListener('DOMContentLoaded', () => {
         updateQuestionDisplay();
     }
 
-    function updateQuestionDisplay() {
+    function updateQuestionDisplay(answer = quest.inputStr || '?') {
         const f = quest.currentFact;
-        const shownInput = quest.inputStr === '' ? '?' : quest.inputStr;
-        const questionBox = document.getElementById('question-box');
-        const expression = `${f.a} × ${f.b} = ${shownInput}`;
-        if (quest.isDiscoveryTurn) {
-            questionBox.innerHTML = `<span class="rainbow-text">${expression}</span>`;
-        } else {
-            questionBox.textContent = expression;
-        }
+        const rainbow = quest.awaitingNextMode === 'unlock' || quest.isDiscoveryTurn ? ' rainbow-text' : '';
+        document.getElementById('question-box').innerHTML =
+            `<span class="question-equation${rainbow}">${f.a} × ${f.b} = <span class="question-answer">${answer}</span></span>`;
     }
 
     function spawnClassProjectile() {
