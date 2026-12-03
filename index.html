@@ -91,6 +91,10 @@
         }
 
         /* --- CHARACTER CREATOR --- */
+        #btn-start-adventure {
+            width: 100%;
+        }
+
         .preview-stage {
             background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 68%, #86efac 68%, #4ade80 100%);
             border-radius: 14px;
@@ -552,6 +556,24 @@
             color: #92400e;
         }
 
+        .grandmaster-modal-card .modal-btn {
+            min-height: 44px;
+            padding-inline: 9px;
+        }
+
+        .grandmaster-congrats {
+            margin-bottom: 4px;
+            color: #92400e;
+            font-size: 1rem;
+            font-weight: 800;
+        }
+
+        .grandmaster-action {
+            background: #facc15;
+            color: #422006;
+            box-shadow: 0 2px 0 #ca8a04;
+        }
+
         .grandmaster-chest {
             display: block;
             width: 144px;
@@ -572,6 +594,15 @@
             display: block;
             width: 100%;
             height: 100%;
+        }
+
+        .grandmaster-chest:not(.revealed) svg {
+            animation: grandmasterChestPulse 1.8s ease-in-out infinite;
+        }
+
+        @keyframes grandmasterChestPulse {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 #fbbf2400); }
+            50% { transform: scale(1.08); filter: drop-shadow(0 0 6px #fbbf2477); }
         }
 
         .grandmaster-chest:not(.revealed) .treasure-crown,
@@ -597,6 +628,7 @@
         @media (prefers-reduced-motion: reduce) {
             .all-master-banner.active,
             .easter-star-spin,
+            .grandmaster-chest:not(.revealed) svg,
             .grandmaster-chest.revealed .treasure-crown {
                 animation: none;
             }
@@ -1565,6 +1597,15 @@
             animation: confettiFall linear forwards;
         }
 
+        #grandmaster-confetti-layer .confetti-piece {
+            clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+            background-image: linear-gradient(145deg, #fff9, transparent 60%, #92400e40);
+        }
+
+        #grandmaster-confetti-layer .confetti-piece:nth-child(3n) {
+            clip-path: none;
+        }
+
         @keyframes confettiFall {
             0% {
                 transform: translateY(-16px) rotate(0deg);
@@ -1986,6 +2027,7 @@
                     <option value="wizard-hat" data-i18n="acc_wizard">כובע מכשף</option>
                     <option value="crown" data-i18n="acc_crown">זר פרחים</option>
                     <option value="bandana" data-i18n="acc_bandana">בנדנה</option>
+                    <option value="golden-crown" data-i18n="acc_golden_crown">כתר המספרים</option>
                 </select>
             </div>
 
@@ -2355,8 +2397,9 @@
         </div>
     </div>
     <div id="modal-grandmaster" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="grandmaster-title">
+        <div class="confetti-layer" id="grandmaster-confetti-layer" aria-hidden="true"></div>
         <div class="modal-card grandmaster-modal-card">
-            <h3 class="modal-title" id="grandmaster-title" data-i18n="grandmaster_title">אוצר המערות</h3>
+            <h3 class="modal-title" id="grandmaster-title" data-i18n="grandmaster_title">האוצר הסודי של הקוסמת קוסמובריה!</h3>
             <button type="button" class="grandmaster-chest" id="btn-grandmaster-reveal" aria-label="פתיחת תיבת האוצר">
                 <svg viewBox="0 0 144 106" aria-hidden="true">
                     <g class="treasure-box" stroke-linejoin="round">
@@ -2371,15 +2414,15 @@
                     </g>
                     <g class="treasure-crown" stroke-linejoin="round">
                         <ellipse cx="72" cy="84" rx="35" ry="5" fill="#92400e" opacity=".15" />
-                        <path d="M39 45l18 11 15-24 15 24 18-11-9 32H48z" fill="#fbbf24" stroke="#92400e" stroke-width="2.2" />
-                        <path d="M48 70h48v7H48z" fill="#fcd34d" stroke="#92400e" stroke-width="2" />
-                        <path d="M72 54l6 7-6 7-6-7z" fill="#ec4899" stroke="#9d174d" stroke-width="1.3" />
+                        <g id="grandmaster-crown-art"></g>
                         <path d="M29 29v10m-5-5h10m76-15v12m-6-6h12m1 34v8m-4-4h8" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" />
                     </g>
                 </svg>
             </button>
+            <p class="modal-message grandmaster-congrats" id="grandmaster-congrats" data-i18n="grandmaster_congrats">כל הכבוד!</p>
             <p class="modal-message" id="grandmaster-copy" aria-live="polite"></p>
             <div class="modal-actions">
+                <button type="button" class="modal-btn grandmaster-action" id="btn-grandmaster-action" data-i18n="grandmaster_open">פתיחה</button>
                 <button type="button" class="modal-btn modal-btn-primary" id="btn-grandmaster-close" data-i18n="btn_back_caves">חזרה למערות</button>
             </div>
         </div>
@@ -2429,6 +2472,7 @@ document.addEventListener('DOMContentLoaded', () => {
             acc_wizard: 'כובע מכשף',
             acc_crown: 'זר פרחים',
             acc_bandana: 'בנדנה',
+            acc_golden_crown: 'כתר המספרים',
             label_offhand: 'פריט ליד השנייה',
             offhand_banana: 'בננה',
             offhand_crystal: 'כדור בדולח',
@@ -2445,10 +2489,14 @@ document.addEventListener('DOMContentLoaded', () => {
             grandmaster_banner: (g) => g === 'female'
                 ? 'אלופת על! כל 11 המערות הושלמו!'
                 : 'אלוף על! כל 11 המערות הושלמו!',
-            grandmaster_title: 'אוצר המערות',
+            grandmaster_title: 'האוצר הסודי של הקוסמת קוסמובריה!',
+            grandmaster_congrats: 'כל הכבוד!',
+            grandmaster_open: 'פתיחה',
+            grandmaster_equip: (g) => g === 'female' ? 'חבשי את הכתר' : 'חבוש את הכתר',
             grandmaster_chest_label: 'פתיחת תיבת האוצר',
             grandmaster_chest_copy: 'כל 11 לוחות הכפל הושלמו! מה מסתתר בתיבה?',
-            grandmaster_crown_copy: 'מצאת את כתר הזהב!',
+            grandmaster_crown_title: 'כתר המספרים האגדי!',
+            grandmaster_crown_copy: 'מצאת את כתר המספרים האגדי! אפשר לבחור בו בתפריט ציוד / אביזר.',
             reset_confirm_msg: 'לאפס את כל הסטטיסטיקות וההתקדמות?',
             btn_reset_yes: (g) => g === 'female' ? 'אפסי' : 'אפס',
             btn_cancel: 'ביטול',
@@ -2586,6 +2634,7 @@ document.addEventListener('DOMContentLoaded', () => {
             acc_wizard: 'Wizard Hat',
             acc_crown: 'Flower Crown',
             acc_bandana: 'Bandana',
+            acc_golden_crown: 'Crown of Numbers',
             label_offhand: 'Offhand Item',
             offhand_banana: 'Banana',
             offhand_crystal: 'Crystal Ball',
@@ -2598,10 +2647,14 @@ document.addEventListener('DOMContentLoaded', () => {
             caves_title: 'Caves of Math',
             cave_subtitle: (name) => `Ready, <bdi dir="auto">${escapeHtml(name)}</bdi>? In my caves, you may one day find Sorceress Cosmobaria’s secret treasure!`,
             grandmaster_banner: 'Grandmaster! All 11 Caves Mastered!',
-            grandmaster_title: 'The Cave Treasure',
+            grandmaster_title: 'Sorceress Cosmobaria’s Secret Treasure!',
+            grandmaster_congrats: 'Congratulations!',
+            grandmaster_open: 'Open',
+            grandmaster_equip: 'Equip',
             grandmaster_chest_label: 'Open the treasure chest',
             grandmaster_chest_copy: 'You mastered all 11 tables! What’s inside the chest?',
-            grandmaster_crown_copy: 'You found the Golden Crown!',
+            grandmaster_crown_title: 'Legendary Crown of Numbers!',
+            grandmaster_crown_copy: 'You found the legendary Crown of Numbers! Equip it under Gear / Accessory.',
             reset_confirm_msg: 'Reset all stats and cave progress?',
             btn_reset_yes: 'Reset',
             btn_cancel: 'Cancel',
@@ -3019,7 +3072,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const palettes = {
         skin: ['#ffdbac', '#f1c27d', '#e0ac69', '#c68642', '#8d5524', '#5c3818'],
-        hair: ['#4a2c11', '#1e293b', '#eab308', '#f97316', '#ec4899', '#94a3b8'],
+        hair: ['#4a2c11', '#1e293b', '#eab308', '#f97316', '#ec4899', '#94a3b8', '#16a34a', '#9333ea'],
         eyes: ['#2563eb', '#16a34a', '#4a2c11', '#9333ea', '#0891b2'],
         tunic: ['#2563eb', '#f97316', '#16a34a', '#ec4899', '#8b5cf6', '#0ea5e9']
     };
@@ -3194,7 +3247,14 @@ document.addEventListener('DOMContentLoaded', () => {
         </g>`;
     }
 
-    function renderHeroSVG(size = 110) {
+    const GOLDEN_CROWN_ART = `
+        <path d="M39 45l18 11 15-24 15 24 18-11-9 32H48z" fill="#fbbf24" stroke="#92400e" stroke-width="2.2" />
+        <path d="M48 70h48v7H48z" fill="#fcd34d" stroke="#92400e" stroke-width="2" />
+        <path d="M72 54l6 7-6 7-6-7z" fill="#ec4899" stroke="#9d174d" stroke-width="1.3" />`;
+
+    document.getElementById('grandmaster-crown-art').innerHTML = GOLDEN_CROWN_ART;
+
+    function renderHeroSVG(size = 110, topPadding = 0) {
         const capeSVG = hero.accessory === 'cape'
             ? `<path d="M 28 65 L 14 115 L 86 115 L 72 65 Z" fill="#f97316" />`
             : '';
@@ -3262,10 +3322,12 @@ document.addEventListener('DOMContentLoaded', () => {
             accessorySVG = `
                 <rect x="30" y="24" width="40" height="6" rx="2" fill="#ef4444" />
                 <polygon points="29,27 19,23 21,29 19,33" fill="#dc2626" />`;
+        } else if (hero.accessory === 'golden-crown') {
+            accessorySVG = `<g data-accessory="golden-crown" transform="translate(-4 -32.5) scale(.75)" stroke-linejoin="round">${GOLDEN_CROWN_ART}</g>`;
         }
 
         return `
-        <svg width="${size}" height="${size}" viewBox="0 0 100 120" style="overflow: visible;">
+        <svg width="${size}" height="${size}" viewBox="0 ${-topPadding} 100 ${120 + topPadding}" style="overflow: visible;">
             ${capeSVG}
             ${hairBack}
             <rect x="37" y="92" width="10" height="18" fill="#1e293b" />
@@ -3627,7 +3689,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateHeroPreviews() {
-        document.getElementById('creator-preview').innerHTML = renderHeroSVG(122);
+        const creatorTopPadding = hero.accessory === 'golden-crown' ? 14 : 0;
+        document.getElementById('creator-preview').innerHTML = renderHeroSVG(122, creatorTopPadding);
         document.getElementById('hero-container').innerHTML = renderHeroSVG(88);
         const dioramaHero = document.getElementById('cave-diorama-hero');
         if (dioramaHero) {
@@ -3661,22 +3724,53 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('hero-name').value = hero.name;
     document.getElementById('adventurer-class').value = hero.heroClass;
     document.getElementById('hair-style').value = hero.hairStyle;
-    let equipmentReset = false;
+
+    const savedGrandmaster = readStorage(STORAGE_KEYS.grandmaster);
+    const earnedGrandmaster = savedGrandmaster?.earned === true;
+    let grandmaster = {
+        earned: earnedGrandmaster,
+        seen: savedGrandmaster?.seen === true,
+        // Older saves only recorded whether the treasure modal had been shown.
+        claimed: earnedGrandmaster && (savedGrandmaster.claimed ?? savedGrandmaster.seen) === true
+    };
+
+    const goldenCrownOption = document.querySelector('#accessory option[value="golden-crown"]');
+
+    function syncEquipmentSelections() {
+        if (grandmaster.claimed) {
+            goldenCrownOption.textContent = tStr('acc_golden_crown');
+            document.getElementById('accessory').appendChild(goldenCrownOption);
+        } else {
+            goldenCrownOption.remove();
+        }
+
+        let equipmentReset = false;
+        for (const field of ['accessory', 'offhand']) {
+            const select = document.getElementById(field);
+            select.value = hero[field];
+            if (select.selectedIndex === -1) {
+                hero[field] = 'none';
+                select.value = 'none';
+                equipmentReset = true;
+            }
+        }
+        if (equipmentReset) persistHero();
+    }
+
+    function equipHeroItem(field, value) {
+        hero[field] = value;
+        document.getElementById(field).value = value;
+        persistHero();
+        updateHeroPreviews();
+    }
+
+    syncEquipmentSelections();
     for (const field of ['accessory', 'offhand']) {
         const select = document.getElementById(field);
-        select.value = hero[field];
-        if (select.selectedIndex === -1) {
-            hero[field] = 'none';
-            select.value = 'none';
-            equipmentReset = true;
-        }
         select.addEventListener('change', () => {
-            hero[field] = select.value;
-            persistHero();
-            updateHeroPreviews();
+            equipHeroItem(field, select.value);
         });
     }
-    if (equipmentReset) persistHero();
     syncGenderButtons();
 
     function setHeroGender(gender) {
@@ -3821,18 +3915,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    const savedGrandmaster = readStorage(STORAGE_KEYS.grandmaster);
-    let grandmaster = {
-        earned: savedGrandmaster?.earned === true,
-        seen: savedGrandmaster?.seen === true
-    };
-
     function unlockGrandmasterIfReady() {
         if (grandmaster.earned) return;
         for (let table = 1; table <= 11; table++) {
             if (!isTableMastered(table)) return;
         }
-        grandmaster = { earned: true, seen: false };
+        grandmaster = { earned: true, seen: false, claimed: false };
         writeStorage(STORAGE_KEYS.grandmaster, grandmaster);
     }
 
@@ -3852,7 +3940,8 @@ document.addEventListener('DOMContentLoaded', () => {
         removeStorage(STORAGE_KEYS.gauntlet);
         removeStorage(STORAGE_KEYS.lastRun);
         removeStorage(STORAGE_KEYS.grandmaster);
-        grandmaster = { earned: false, seen: false };
+        grandmaster = { earned: false, seen: false, claimed: false };
+        syncEquipmentSelections();
         loadPersistedProgress();
         lastRunReport = null;
         statsHasActiveRun = false;
@@ -4241,10 +4330,11 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById(layerId).innerHTML = '';
     }
 
-    function launchConfetti(layerId = 'confetti-layer', count = 42) {
+    function launchConfetti(layerId = 'confetti-layer', count = 42,
+        colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#ec4899']) {
         const layer = document.getElementById(layerId);
         layer.innerHTML = '';
-        const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#ec4899'];
+        const pieces = [];
 
         for (let i = 0; i < count; i++) {
             const piece = document.createElement('div');
@@ -4262,14 +4352,11 @@ document.addEventListener('DOMContentLoaded', () => {
             piece.style.backgroundColor = color;
             piece.style.animationDelay = `${delaySec}s`;
             piece.style.animationDuration = `${durationSec}s`;
+            pieces.push(piece);
             layer.appendChild(piece);
         }
 
-        setTimeout(() => {
-            if (layer.childElementCount > 0) {
-                layer.innerHTML = '';
-            }
-        }, 3200);
+        setTimeout(() => pieces.forEach(piece => piece.remove()), 3200);
     }
 
     // --- NAVIGATION & BACK BUTTON HANDLING ---
@@ -4306,6 +4393,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function closeActiveModal() {
+        if (activeModalType === 'grandmaster') clearConfetti('grandmaster-confetti-layer');
         activeModalType = null;
         document.getElementById('modal-quit').classList.remove('active');
         document.getElementById('modal-abort').classList.remove('active');
@@ -4515,6 +4603,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // --- CAVE MAP & GRANDMASTER EASTER EGG ---
+    const treasureChest = document.getElementById('btn-grandmaster-reveal');
+    const treasureActionButton = document.getElementById('btn-grandmaster-action');
+
+    function updateTreasureText(revealed) {
+        const title = document.getElementById('grandmaster-title');
+        const copy = document.getElementById('grandmaster-copy');
+        document.getElementById('grandmaster-congrats').hidden = revealed;
+        title.dataset.i18n = revealed ? 'grandmaster_crown_title' : 'grandmaster_title';
+        copy.dataset.i18n = revealed ? 'grandmaster_crown_copy' : 'grandmaster_chest_copy';
+        treasureActionButton.dataset.i18n = revealed ? 'grandmaster_equip' : 'grandmaster_open';
+        for (const el of [title, copy, treasureActionButton]) {
+            el.textContent = tStr(el.dataset.i18n, hero.gender);
+        }
+    }
+
     function openGrandmasterReward() {
         if (!grandmaster.earned) return;
         closeActiveModal();
@@ -4524,30 +4627,48 @@ document.addEventListener('DOMContentLoaded', () => {
             writeStorage(STORAGE_KEYS.grandmaster, grandmaster);
         }
 
-        const chest = document.getElementById('btn-grandmaster-reveal');
-        chest.classList.remove('revealed');
-        chest.disabled = false;
-        chest.setAttribute('aria-label', tStr('grandmaster_chest_label'));
-        document.getElementById('grandmaster-copy').textContent = tStr('grandmaster_chest_copy');
+        treasureChest.classList.remove('revealed');
+        treasureChest.disabled = false;
+        treasureChest.setAttribute('aria-label', tStr('grandmaster_chest_label'));
+        updateTreasureText(false);
         document.getElementById('modal-grandmaster').classList.add('active');
-        chest.focus({ preventScroll: true });
+        treasureActionButton.focus({ preventScroll: true });
     }
 
     document.getElementById('all-master-banner').addEventListener('click', openGrandmasterReward);
 
-    document.getElementById('btn-grandmaster-reveal').addEventListener('click', (event) => {
-        const chest = event.currentTarget;
-        if (activeModalType !== 'grandmaster' || chest.disabled) return;
-        chest.classList.add('revealed');
-        chest.disabled = true;
-        document.getElementById('grandmaster-copy').textContent = tStr('grandmaster_crown_copy');
-        document.getElementById('btn-grandmaster-close').focus({ preventScroll: true });
-    });
+    function revealGrandmasterReward() {
+        if (activeModalType !== 'grandmaster' || treasureChest.disabled) return;
+        if (!grandmaster.claimed) {
+            grandmaster.claimed = true;
+            writeStorage(STORAGE_KEYS.grandmaster, grandmaster);
+            syncEquipmentSelections();
+        }
+        treasureChest.classList.add('revealed');
+        treasureChest.disabled = true;
+        updateTreasureText(true);
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            launchConfetti('grandmaster-confetti-layer', 56, ['#d97706', '#f59e0b', '#facc15', '#fde68a', '#fef3c7']);
+        }
+        treasureActionButton.focus({ preventScroll: true });
+    }
 
-    document.getElementById('btn-grandmaster-close').addEventListener('click', () => {
+    function closeGrandmasterReward() {
         closeActiveModal();
         document.getElementById('all-master-banner').focus({ preventScroll: true });
+    }
+
+    treasureChest.addEventListener('click', revealGrandmasterReward);
+    treasureActionButton.addEventListener('click', () => {
+        if (activeModalType !== 'grandmaster') return;
+        if (treasureChest.disabled) {
+            equipHeroItem('accessory', 'golden-crown');
+            closeGrandmasterReward();
+        } else {
+            revealGrandmasterReward();
+        }
     });
+    document.getElementById('btn-grandmaster-close').addEventListener('click', closeGrandmasterReward);
 
     function renderCaveGrid() {
         updateHeroPreviews();
