@@ -1764,6 +1764,68 @@
             font-weight: 600;
         }
 
+        .stats-table-section {
+            flex-shrink: 0;
+        }
+
+        .stats-table-section + .stats-table-section {
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .stats-table-summary {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 44px;
+            padding: 7px 8px;
+            list-style: none;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .stats-table-summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .stats-table-summary::after {
+            content: '';
+            width: 7px;
+            height: 7px;
+            flex: none;
+            margin-right: 2px;
+            border-right: 2px solid #475569;
+            border-bottom: 2px solid #475569;
+            transform: translateY(-2px) rotate(45deg);
+        }
+
+        .stats-table-section[open] > .stats-table-summary::after {
+            transform: translateY(2px) rotate(225deg);
+        }
+
+        .stats-table-metrics {
+            margin-left: auto;
+            color: #475569;
+            font-size: 0.8rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .stats-table-rows {
+            display: grid;
+            gap: 4px;
+            padding: 0 4px 6px 8px;
+        }
+
+        .stats-empty-run {
+            margin: 2px 0 5px;
+            color: #475569;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+            z-index: 2;
+        }
+
         /* --- TABLE MASTERY BADGE & COPY BELOW FACTS LIST --- */
         .table-mastery-banner {
             display: none;
@@ -2342,6 +2404,7 @@
             </div>
         </div>
 
+        <p class="stats-empty-run" id="stats-empty-run" dir="auto" data-i18n="no_questions_this_run" hidden></p>
         <div class="fact-list" id="fact-list"></div>
 
         <div class="table-mastery-banner locked" id="table-mastery-banner">
@@ -2589,7 +2652,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? `<bdi dir="auto">${escapeHtml(name)}</bdi> — ההרפתקה הופסקה`
                 : `<bdi dir="auto">${escapeHtml(name)}</bdi> — לוח <bdi dir="ltr">× ${t}</bdi>`,
             all_tables_title: 'כל הלוחות',
-            no_facts_yet: 'כאן יופיעו התרגילים אחרי התרגול הראשון.',
+            no_questions_this_run: 'לא תורגלו שאלות בהרפתקה הזו.',
+            stats_table_heading: (t) => `לוח <bdi dir="ltr">×${t}</bdi>`,
             single_table_title: (t) => `לוח <bdi dir="ltr">× ${t}</bdi>`,
             unlock_prompt: 'שאלה חדשה התגלתה!',
             remind_prompt: (g) => g === 'female'
@@ -2743,7 +2807,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? `<bdi dir="auto">${escapeHtml(name)}</bdi> — Run Aborted`
                 : `<bdi dir="auto">${escapeHtml(name)}</bdi> — Table <bdi dir="ltr">× ${t}</bdi>`,
             all_tables_title: 'All tables',
-            no_facts_yet: 'No questions practiced yet.',
+            no_questions_this_run: 'No questions practiced this run.',
+            stats_table_heading: (t) => `Table <bdi dir="ltr">×${t}</bdi>`,
             single_table_title: (t) => `Table <bdi dir="ltr">× ${t}</bdi>`,
             unlock_prompt: 'New question unlocked!',
             remind_prompt: 'Take your time to memorize it, then tap Next.',
@@ -3837,10 +3902,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const globalTables = {};
+    const emptyGauntletFact = { confidence: 0, correctCount: 0, missCount: 0 };
     const gauntletState = {
         bestAccuracy: null,
         completedRuns: 0,
-        mistakesQueue: []
+        mistakesQueue: [],
+        facts: {}
     };
 
     function createFreshTablesState() {
@@ -3903,6 +3970,7 @@ document.addEventListener('DOMContentLoaded', () => {
         gauntletState.bestAccuracy = null;
         gauntletState.completedRuns = 0;
         gauntletState.mistakesQueue = [];
+        gauntletState.facts = {};
         const savedGauntlet = readStorage(STORAGE_KEYS.gauntlet);
         if (savedGauntlet && typeof savedGauntlet === 'object') {
             gauntletState.bestAccuracy = typeof savedGauntlet.bestAccuracy === 'number' ? savedGauntlet.bestAccuracy : null;
@@ -3911,6 +3979,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 gauntletState.mistakesQueue = savedGauntlet.mistakesQueue
                     .filter(item => item && typeof item.a === 'number' && typeof item.b === 'number')
                     .map(item => ({ a: item.a, b: item.b, ans: item.a * item.b }));
+            }
+            for (let a = 1; a <= 11; a++) {
+                for (let b = 1; b <= 11; b++) {
+                    const key = `${a}:${b}`;
+                    const savedFact = savedGauntlet.facts?.[key];
+                    if (!savedFact) continue;
+                    const correctCount = Number.isInteger(savedFact.correctCount) && savedFact.correctCount > 0 ? savedFact.correctCount : 0;
+                    const missCount = Number.isInteger(savedFact.missCount) && savedFact.missCount > 0 ? savedFact.missCount : 0;
+                    if (correctCount + missCount === 0) continue;
+                    const confidence = Number.isInteger(savedFact.confidence)
+                        ? Math.max(0, Math.min(MAX_CONFIDENCE, savedFact.confidence))
+                        : 0;
+                    gauntletState.facts[key] = { confidence, correctCount, missCount };
+                }
             }
         }
     }
@@ -3927,12 +4009,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function persistTableProgress() {
         writeStorage(STORAGE_KEYS.tables, globalTables);
         unlockGrandmasterIfReady();
-    }
-
-    function persistProgress() {
-        persistTableProgress();
-        writeStorage(STORAGE_KEYS.gauntlet, gauntletState);
-        writeStorage(STORAGE_KEYS.lastRun, lastRunReport);
     }
 
     function resetAllProgress() {
@@ -3975,48 +4051,106 @@ document.addEventListener('DOMContentLoaded', () => {
     // 1: Pastel Yellow ("Making progress" / "מתקדם")
     // 2: Pastel Teal ("Almost there" / "כמעט שם")
     // 3: Pastel Green ("Mastered" / "אלוף")
+    const factProgressColors = [
+        ['#ffedd5', '#fff7ed', 'rgba(251, 146, 60, 0.5)'],
+        ['#fef9c3', '#fefce8', 'rgba(250, 204, 21, 0.55)'],
+        ['#ccfbf1', '#f0fdfa', 'rgba(45, 212, 191, 0.55)'],
+        ['#dcfce7', '#f0fdf4', 'rgba(74, 222, 128, 0.55)']
+    ];
+    const unseenFactStyle = { bg: '#f8fafc', border: '#e2e8f0', badgeCls: 'badge-unused' };
+
+    function getFactProgressStyle(level) {
+        const [startColor, endColor, border] = factProgressColors[level];
+        return {
+            bg: `linear-gradient(90deg, ${startColor} 0%, ${endColor} 100%)`,
+            border,
+            badgeCls: `badge-lvl-${level}`
+        };
+    }
+
     function formatUnifiedFactRow(confidence, succeeded, missed, options = {}) {
         const { locked = false, practicedBefore = false } = options;
         const total = succeeded + missed;
 
         if (locked) {
             return {
-                bg: '#f8fafc',
-                border: '#e2e8f0',
-                badgeCls: 'badge-unused',
+                ...unseenFactStyle,
                 text: `${renderLockIconSVG()}<span>${tStr('status_locked')}</span>`
             };
         }
 
         if (total === 0 && !practicedBefore) {
             return {
-                bg: '#f8fafc',
-                border: '#e2e8f0',
-                badgeCls: 'badge-unused',
+                ...unseenFactStyle,
                 text: tStr('status_not_practiced')
             };
         }
 
         const clamped = Math.max(0, Math.min(MAX_CONFIDENCE, confidence));
         const level = Number.isInteger(clamped) ? clamped : 0;
-        const colors = [
-            ['#ffedd5', '#fff7ed', 'rgba(251, 146, 60, 0.5)'],
-            ['#fef9c3', '#fefce8', 'rgba(250, 204, 21, 0.55)'],
-            ['#ccfbf1', '#f0fdfa', 'rgba(45, 212, 191, 0.55)'],
-            ['#dcfce7', '#f0fdf4', 'rgba(74, 222, 128, 0.55)']
-        ];
-        const [startColor, endColor, border] = colors[level];
         const label = tStr(`conf_lvl_${level}`, hero.gender);
         const score = `<bdi dir="ltr">${succeeded} / ${total}</bdi>`;
         const detail = total > 0
             ? score
             : `<bdi class="fact-run-status">${tStr('status_not_seen_run')}</bdi>`;
         return {
-            bg: `linear-gradient(90deg, ${startColor} 0%, ${endColor} 100%)`,
-            border,
-            badgeCls: `badge-lvl-${level}`,
+            ...getFactProgressStyle(level),
             text: `<bdi class="fact-progress-summary" dir="ltr">${detail} • <bdi>${label}</bdi></bdi>`
         };
+    }
+
+    function updateFactRow(list, index, fact, correct, missed, options) {
+        const fmt = formatUnifiedFactRow(fact.confidence, correct, missed, options);
+        let row = list.children[index];
+        if (!row) {
+            row = document.createElement('div');
+            row.className = 'fact-row';
+            list.appendChild(row);
+        }
+        row.style.background = fmt.bg;
+        row.style.borderColor = fmt.border;
+        row.innerHTML = `<span dir="ltr"><strong>${fact.a} × ${fact.b} = ${fact.ans}</strong></span><span class="${fmt.badgeCls}">${fmt.text}</span>`;
+    }
+
+    function updateAllTableStats(list, runFacts = null) {
+        const runByFact = runFacts && new Map(runFacts.map(fact => [`${fact.a}:${fact.b}`, fact]));
+
+        for (let a = 1; a <= 11; a++) {
+            let section = list.children[a - 1];
+            if (!section) {
+                section = document.createElement('details');
+                section.className = 'stats-table-section';
+                const summary = document.createElement('summary');
+                summary.className = 'stats-table-summary';
+                const rows = document.createElement('div');
+                rows.className = 'stats-table-rows';
+                section.append(summary, rows);
+                list.appendChild(section);
+            }
+            const [summary, rows] = section.children;
+            let correct = 0;
+            let attempts = 0;
+            let hasPracticeHistory = false;
+
+            for (let b = 1; b <= 11; b++) {
+                const key = `${a}:${b}`;
+                const { confidence, correctCount, missCount } = gauntletState.facts[key] ?? emptyGauntletFact;
+                const runFact = runByFact?.get(key);
+                const succeeded = runByFact ? (runFact?.runCorrect ?? 0) : correctCount;
+                const missed = runByFact ? (runFact?.runMissCount ?? 0) : missCount;
+                const practicedBefore = correctCount + missCount > 0;
+                correct += succeeded;
+                attempts += succeeded + missed;
+                hasPracticeHistory ||= practicedBefore;
+                updateFactRow(rows, b - 1, { a, b, ans: a * b, confidence }, succeeded, missed, { practicedBefore });
+            }
+
+            const emptyLabel = hasPracticeHistory ? 'status_not_seen_run' : 'status_not_practiced';
+            const metrics = attempts > 0
+                ? `<bdi dir="ltr">${correct}/${attempts}</bdi>`
+                : `<bdi>${tStr(emptyLabel)}</bdi>`;
+            summary.innerHTML = `<strong>${tStr('stats_table_heading', a)}</strong><span class="stats-table-metrics">${metrics}</span>`;
+        }
     }
 
     // --- PROGRESS SCREEN STATE ---
@@ -4048,7 +4182,7 @@ document.addEventListener('DOMContentLoaded', () => {
             renderCaveGrid();
         }
         if (document.getElementById('screen-status').classList.contains('active')) {
-            renderStatisticsView();
+            renderStatisticsView({ keepList: true });
         }
         if (document.getElementById('screen-game').classList.contains('active') && quest.mode) {
             setupEncounterVisuals(false, -1);
@@ -4106,19 +4240,30 @@ document.addEventListener('DOMContentLoaded', () => {
             : tStr('table_mastery_locked', hero.gender);
     }
 
-    function renderStatisticsView() {
+    function renderStatisticsView({ keepList = false } = {}) {
         const btnRun = document.getElementById('btn-mode-run');
         const btnGlobal = document.getElementById('btn-mode-global');
         const pickerWrap = document.getElementById('table-picker-wrap');
         const continueBtn = document.getElementById('btn-continue-learning');
+        const screen = document.getElementById('screen-status');
         const list = document.getElementById('fact-list');
-        list.innerHTML = '';
 
         const canShowCurrentRun = Boolean(statsHasActiveRun && lastRunReport);
         btnRun.disabled = !canShowCurrentRun;
         if (!canShowCurrentRun && statsViewMode === 'run') {
             statsViewMode = 'global';
         }
+
+        const run = statsViewMode === 'run' ? lastRunReport : null;
+        const shownTable = run ? (run.mode === 'gauntlet' ? 'all' : String(run.table)) : statsSelectedTable;
+        const keepPosition = keepList && list.dataset.table === shownTable;
+        const listScrollTop = keepPosition ? list.scrollTop : 0;
+        const screenScrollTop = keepPosition ? screen.scrollTop : 0;
+        if (!keepPosition) {
+            list.replaceChildren();
+            list.dataset.table = shownTable;
+        }
+        document.getElementById('stats-empty-run').hidden = !(run?.mode === 'gauntlet' && run.facts.length === 0);
 
         btnRun.classList.toggle('active', statsViewMode === 'run');
         btnGlobal.classList.toggle('active', statsViewMode === 'global');
@@ -4149,23 +4294,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 updateTableMasteryBanner(null);
                 document.getElementById('status-title').innerHTML = tStr('run_title_gauntlet', r.aborted);
 
-                document.getElementById('stat-accuracy').textContent = `${r.accuracy}%`;
+                document.getElementById('stat-accuracy').textContent = r.facts.length ? `${r.accuracy}%` : '—';
                 document.getElementById('stat-accuracy-lbl').textContent = tStr('lbl_run_accuracy');
                 document.getElementById('stat-mastered').textContent = String(r.facts.length);
                 document.getElementById('stat-mastered-lbl').textContent = tStr('lbl_facts_encountered');
 
-                r.facts.forEach(f => {
-                    const gf = globalTables[f.a].facts[f.b];
-                    const fmt = formatUnifiedFactRow(gf.confidence, f.runCorrect, f.runMissCount, {
-                        locked: gf.confidence < 0 || !gf.introduced
-                    });
-                    const row = document.createElement('div');
-                    row.className = 'fact-row';
-                    row.style.background = fmt.bg;
-                    row.style.borderColor = fmt.border;
-                    row.innerHTML = `<span dir="ltr"><strong>${f.a} × ${f.b} = ${f.ans}</strong></span><span class="${fmt.badgeCls}">${fmt.text}</span>`;
-                    list.appendChild(row);
-                });
+                updateAllTableStats(list, r.facts);
             } else {
                 updateTableMasteryBanner(r.table);
                 document.getElementById('status-title').innerHTML = tStr('run_title_cave', playerName, r.table, r.aborted);
@@ -4175,58 +4309,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('stat-mastered').textContent = `${r.practicedCount}/11`;
                 document.getElementById('stat-mastered-lbl').textContent = tStr('lbl_facts_encountered');
 
-                r.facts.forEach(f => {
+                r.facts.forEach((f, index) => {
                     const gf = globalTables[f.a].facts[f.b];
-                    const fmt = formatUnifiedFactRow(gf.confidence, f.runCorrect, f.runMissCount, {
+                    updateFactRow(list, index, gf, f.runCorrect, f.runMissCount, {
                         locked: Boolean(f.locked),
                         practicedBefore: gf.correctCount + gf.missCount > 0
                     });
-                    const row = document.createElement('div');
-                    row.className = 'fact-row';
-                    row.style.background = fmt.bg;
-                    row.style.borderColor = fmt.border;
-                    row.innerHTML = `<span dir="ltr"><strong>${f.a} × ${f.b} = ${f.ans}</strong></span><span class="${fmt.badgeCls}">${fmt.text}</span>`;
-                    list.appendChild(row);
                 });
             }
         } else if (statsSelectedTable === 'all') {
             updateTableMasteryBanner(null);
             tableSelectEl.value = 'all';
             const bestStr = gauntletState.bestAccuracy !== null ? `${gauntletState.bestAccuracy}%` : '???';
-            const allPracticed = [];
-            for (let a = 1; a <= 11; a++) {
-                for (let b = 1; b <= 11; b++) {
-                    const gf = globalTables[a].facts[b];
-                    if (gf.correctCount + gf.missCount > 0) {
-                        allPracticed.push(gf);
-                    }
-                }
-            }
+            const practicedCount = Object.keys(gauntletState.facts).length;
 
             document.getElementById('status-title').innerHTML = tStr('all_tables_title');
 
             document.getElementById('stat-accuracy').textContent = bestStr;
             document.getElementById('stat-accuracy-lbl').textContent = tStr('lbl_best_accuracy');
-            document.getElementById('stat-mastered').textContent = String(allPracticed.length);
+            document.getElementById('stat-mastered').textContent = String(practicedCount);
             document.getElementById('stat-mastered-lbl').textContent = tStr('lbl_facts_practiced');
 
-            if (allPracticed.length === 0) {
-                const emptyRow = document.createElement('div');
-                emptyRow.className = 'fact-row';
-                emptyRow.style.background = '#f8fafc';
-                emptyRow.innerHTML = `<span class="badge-unused">${tStr('no_facts_yet')}</span>`;
-                list.appendChild(emptyRow);
-            } else {
-                allPracticed.forEach(gf => {
-                    const fmt = formatUnifiedFactRow(gf.confidence, gf.correctCount, gf.missCount);
-                    const row = document.createElement('div');
-                    row.className = 'fact-row';
-                    row.style.background = fmt.bg;
-                    row.style.borderColor = fmt.border;
-                    row.innerHTML = `<span dir="ltr"><strong>${gf.a} × ${gf.b} = ${gf.ans}</strong></span><span class="${fmt.badgeCls}">${fmt.text}</span>`;
-                    list.appendChild(row);
-                });
-            }
+            updateAllTableStats(list);
         } else {
             const t = parseInt(statsSelectedTable, 10) || 1;
             updateTableMasteryBanner(t);
@@ -4245,15 +4349,11 @@ document.addEventListener('DOMContentLoaded', () => {
             for (let m = 1; m <= 11; m++) {
                 const gf = g.facts[m];
                 const isLocked = gf.confidence < 0 || !gf.introduced;
-                const fmt = formatUnifiedFactRow(gf.confidence, gf.correctCount, gf.missCount, { locked: isLocked });
-                const row = document.createElement('div');
-                row.className = 'fact-row';
-                row.style.background = fmt.bg;
-                row.style.borderColor = fmt.border;
-                row.innerHTML = `<span dir="ltr"><strong>${gf.a} × ${gf.b} = ${gf.ans}</strong></span><span class="${fmt.badgeCls}">${fmt.text}</span>`;
-                list.appendChild(row);
+                updateFactRow(list, m - 1, gf, gf.correctCount, gf.missCount, { locked: isLocked });
             }
         }
+        list.scrollTop = listScrollTop;
+        screen.scrollTop = screenScrollTop;
     }
 
     document.getElementById('btn-open-stats').addEventListener('click', () => {
@@ -4276,12 +4376,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btn-mode-run').addEventListener('click', () => {
         if (!statsHasActiveRun || !lastRunReport) return;
         statsViewMode = 'run';
-        renderStatisticsView();
+        renderStatisticsView({ keepList: true });
     });
 
     document.getElementById('btn-mode-global').addEventListener('click', () => {
         statsViewMode = 'global';
-        renderStatisticsView();
+        renderStatisticsView({ keepList: true });
     });
 
     tableSelectEl.addEventListener('change', (e) => {
@@ -5292,22 +5392,18 @@ document.addEventListener('DOMContentLoaded', () => {
         launchConfetti('game-confetti-layer', 26);
     }
 
-    function updateGlobalFactStats(a, b, isCleanHit, isMiss) {
-        const gf = globalTables[a].facts[b];
-        if (gf.confidence < 0) {
-            gf.confidence = 0;
-        }
-        gf.introduced = true;
+    function recordGauntletAttempt(fact, isCleanHit, isMiss) {
+        const key = `${fact.a}:${fact.b}`;
+        const stats = gauntletState.facts[key] ??= { ...emptyGauntletFact };
         if (isMiss) {
-            gf.missCount++;
-            gf.confidence = 0;
-        } else if (isCleanHit) {
-            gf.correctCount++;
-            gf.confidence = Math.min(MAX_CONFIDENCE, gf.confidence + 1);
+            stats.missCount++;
+            stats.confidence = 0;
+            queueMistakeOnceForTurn(fact);
         } else {
-            gf.correctCount++;
+            stats.correctCount++;
+            if (isCleanHit) stats.confidence = Math.min(MAX_CONFIDENCE, stats.confidence + 1);
         }
-        persistTableProgress();
+        writeStorage(STORAGE_KEYS.gauntlet, gauntletState);
     }
 
     function queueMistakeOnceForTurn(fact) {
@@ -5320,7 +5416,6 @@ document.addEventListener('DOMContentLoaded', () => {
         gauntletState.mistakesQueue = fisherYatesShuffle(gauntletState.mistakesQueue);
         quest.turnsSinceMistakePull = 0;
         quest.nextMistakeInterval = nextMistakeDrawInterval();
-        writeStorage(STORAGE_KEYS.gauntlet, gauntletState);
     }
 
     function pickNextQuestion(keepCurrentOnRetry = false, discovery = null) {
@@ -5518,6 +5613,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (quest.locked || quest.awaitingNextMode || !quest.currentFact) return;
 
         const f = quest.currentFact;
+        quest.totalAttempts++;
         f.missCount = (f.missCount || 0) + 1;
         f.runMissCount = (f.runMissCount || 0) + 1;
         f.wasWrongOnCurrent = false;
@@ -5526,8 +5622,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('hud-streak').innerHTML = tStr('hud_streak', quest.streak);
 
         if (quest.mode === 'gauntlet') {
-            updateGlobalFactStats(f.a, f.b, false, true);
-            queueMistakeOnceForTurn(f);
+            recordGauntletAttempt(f, false, true);
         } else {
             setCaveFactConfidence(f, 0);
             saveGlobalTableState();
@@ -5592,7 +5687,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             let nextDiscovery = null;
             if (quest.mode === 'gauntlet') {
-                updateGlobalFactStats(f.a, f.b, !wrongOnThisTurn, false);
+                recordGauntletAttempt(f, !wrongOnThisTurn, false);
             } else {
                 if (firstDiscoveryAttempt) {
                     setCaveFactConfidence(f, 1);
@@ -5665,8 +5760,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('hud-streak').innerHTML = tStr('hud_streak', quest.streak);
 
             if (quest.mode === 'gauntlet') {
-                updateGlobalFactStats(f.a, f.b, false, true);
-                queueMistakeOnceForTurn(f);
+                recordGauntletAttempt(f, false, true);
             } else {
                 setCaveFactConfidence(f, 0);
                 saveGlobalTableState();
@@ -5713,7 +5807,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 }))
             };
 
-            persistProgress();
+            writeStorage(STORAGE_KEYS.gauntlet, gauntletState);
+            writeStorage(STORAGE_KEYS.lastRun, lastRunReport);
             statsHasActiveRun = true;
             statsSelectedTable = 'all';
             statsViewMode = 'run';
@@ -5753,7 +5848,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }))
         };
 
-        persistProgress();
+        persistTableProgress();
+        writeStorage(STORAGE_KEYS.lastRun, lastRunReport);
         statsHasActiveRun = true;
         statsSelectedTable = String(quest.table);
         statsViewMode = 'run';
