@@ -2588,6 +2588,21 @@
             </label>
         </div>
 
+        <div class="settings-card">
+            <label class="settings-toggle">
+                <svg class="settings-toggle-icon" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                    <rect x="10" y="5" width="12" height="22" rx="2.6" fill="#10b981" stroke="#111330" stroke-width="1.3" />
+                    <line x1="14" y1="23.5" x2="18" y2="23.5" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" />
+                    <path d="M6.5 11.5c-1.4 2.8-1.4 6.2 0 9M3.5 9c-2 4.3-2 9.7 0 14M25.5 11.5c1.4 2.8 1.4 6.2 0 9M28.5 9c2 4.3 2 9.7 0 14" fill="none" stroke="#059669" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                <span class="settings-toggle-label" dir="auto" data-i18n="settings_haptics">משוב רטט</span>
+                <span class="settings-switch">
+                    <input id="setting-haptics" type="checkbox" role="switch" checked>
+                    <span class="settings-switch-track" aria-hidden="true"></span>
+                </span>
+            </label>
+        </div>
+
         <button class="btn" id="btn-back-from-settings" data-i18n="btn_back_caves">חזרה למערות</button>
     </div>
 
@@ -2876,11 +2891,12 @@ document.addEventListener('DOMContentLoaded', () => {
             btn_customize_hero: (g) => g === 'female' ? 'עיצוב גיבורה' : 'עיצוב גיבור',
             btn_reset_progress: 'איפוס התקדמות',
             settings_title: 'הגדרות',
-            settings_subtitle: (g) => g === 'female' ? 'בחרי שפה (נשמר אוטומטית)' : 'בחר שפה (נשמר אוטומטית)',
+            settings_subtitle: 'ההגדרות נשמרות אוטומטית',
             settings_language: 'שפה / Language',
             settings_include_division: 'הוספת תרגילי חילוק',
             settings_sfx: 'צלילי משחק',
             settings_music: 'מוזיקת רקע',
+            settings_haptics: 'משוב רטט',
             btn_back_caves: 'חזרה למערות',
             btn_tip: 'טיפ',
             btn_abort_run: 'סיום ההרפתקה',
@@ -3037,11 +3053,12 @@ document.addEventListener('DOMContentLoaded', () => {
             btn_customize_hero: 'Customize Hero',
             btn_reset_progress: 'Reset Progress',
             settings_title: 'Settings',
-            settings_subtitle: 'Choose your language (saved automatically).',
+            settings_subtitle: 'Preferences are saved automatically.',
             settings_language: 'Language / שפה',
             settings_include_division: 'Include division questions',
             settings_sfx: 'Sound effects',
             settings_music: 'Background music',
+            settings_haptics: 'Haptic feedback',
             btn_back_caves: 'Back to Caves',
             btn_tip: 'Tip',
             btn_abort_run: 'Abort Run',
@@ -3360,7 +3377,8 @@ document.addEventListener('DOMContentLoaded', () => {
         language: 'he',
         includeDivision: false,
         sfxEnabled: true,
-        musicEnabled: true
+        musicEnabled: true,
+        hapticsEnabled: true
     };
 
     const isNativeApp = Boolean(window.CavesNative?.isNative?.());
@@ -3446,8 +3464,10 @@ document.addEventListener('DOMContentLoaded', () => {
     settings.includeDivision = savedSettings?.includeDivision === true;
     settings.sfxEnabled = savedSettings?.sfxEnabled !== false;
     settings.musicEnabled = savedSettings?.musicEnabled !== false;
+    settings.hapticsEnabled = savedSettings?.hapticsEnabled !== false;
     window.CavesAudio?.setSfxEnabled?.(settings.sfxEnabled);
     window.CavesAudio?.setMusicEnabled?.(settings.musicEnabled);
+    window.CavesNative?.setHapticsEnabled?.(settings.hapticsEnabled);
 
     function persistHero() {
         writeStorage(STORAGE_KEYS.hero, hero);
@@ -4535,7 +4555,6 @@ document.addEventListener('DOMContentLoaded', () => {
         settings.includeDivision = divisionToggle.checked;
         persistSettings();
         window.CavesAudio?.play?.('tap');
-        window.CavesNative?.haptic?.('tap');
     });
 
     const sfxToggle = document.getElementById('setting-sfx');
@@ -4545,9 +4564,8 @@ document.addEventListener('DOMContentLoaded', () => {
         window.CavesAudio?.setSfxEnabled?.(settings.sfxEnabled);
         persistSettings();
         if (settings.sfxEnabled) {
-            window.CavesAudio?.play?.('tap');
+            window.CavesAudio?.play?.('confirm');
         }
-        window.CavesNative?.haptic?.('tap');
     });
 
     const musicToggle = document.getElementById('setting-music');
@@ -4556,8 +4574,62 @@ document.addEventListener('DOMContentLoaded', () => {
         settings.musicEnabled = musicToggle.checked;
         window.CavesAudio?.setMusicEnabled?.(settings.musicEnabled);
         persistSettings();
-        window.CavesNative?.haptic?.('tap');
+        window.CavesAudio?.play?.('tap');
     });
+
+    const hapticsToggle = document.getElementById('setting-haptics');
+    hapticsToggle.checked = settings.hapticsEnabled;
+    hapticsToggle.addEventListener('change', () => {
+        settings.hapticsEnabled = hapticsToggle.checked;
+        window.CavesNative?.setHapticsEnabled?.(settings.hapticsEnabled);
+        persistSettings();
+        window.CavesAudio?.play?.('tap');
+        if (settings.hapticsEnabled) {
+            window.CavesNative?.haptic?.('tap');
+        }
+    });
+
+    // --- UNIVERSAL BUTTON HAPTICS & CONFIRM CLICK SOUND ---
+    // Guarantees consistent haptic feedback on EVERY interactive control across all screens
+    // and plays a crisp small click on green primary confirm/action buttons.
+    document.getElementById('app').addEventListener('click', (e) => {
+        const control = e.target.closest('button, .swatch, .cave-card, input[type="checkbox"]');
+        if (!control || control.disabled) return;
+
+        // Settings haptics toggle handles its own confirmation buzz inside its change handler
+        if (control.id === 'setting-haptics') return;
+
+        const isSubmitWithAnswer = control.id === 'btn-submit' && quest && !quest.locked && !quest.awaitingNextMode && quest.inputStr !== '';
+        const isTreasureReveal = control.id === 'btn-grandmaster-reveal';
+
+        // Semantic actions (answer submit & treasure chest) trigger their own stronger haptics
+        if (!isSubmitWithAnswer && !isTreasureReveal) {
+            window.CavesNative?.haptic?.('tap');
+        }
+
+        // Green confirm / primary action buttons get a crisp small click sound
+        const isGreenConfirm =
+            (control.classList.contains('btn') && !control.classList.contains('btn-secondary') && !control.classList.contains('btn-reset-cave'))
+            || control.classList.contains('submit')
+            || control.classList.contains('btn-inline-next')
+            || control.classList.contains('modal-btn-primary');
+
+        if (isGreenConfirm) {
+            window.CavesAudio?.play?.('confirm');
+            return;
+        }
+
+        // Other buttons not already playing a dedicated sound get a subtle soft tap
+        const hasDedicatedAudio =
+            control.classList.contains('key')
+            || control.id === 'btn-remind'
+            || control.id === 'btn-grandmaster-reveal'
+            || control.type === 'checkbox';
+
+        if (!hasDedicatedAudio) {
+            window.CavesAudio?.play?.('tap');
+        }
+    }, true);
 
     function getLatestRunTableSelection() {
         if (!lastRunReport) return '1';
@@ -4777,6 +4849,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function launchConfetti(layerId = 'confetti-layer', count = 42,
         colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#ec4899']) {
+        window.CavesAudio?.play?.('confetti');
         const layer = document.getElementById(layerId);
         layer.innerHTML = '';
         const pieces = [];
@@ -5099,10 +5172,11 @@ document.addEventListener('DOMContentLoaded', () => {
         treasureChest.classList.add('revealed');
         treasureChest.disabled = true;
         updateTreasureText(true);
-        window.CavesAudio?.play?.('chestOpen');
         window.CavesNative?.haptic?.('chest');
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             launchConfetti('grandmaster-confetti-layer', 56, ['#d97706', '#f59e0b', '#facc15', '#fde68a', '#fef3c7']);
+        } else {
+            window.CavesAudio?.play?.('confetti');
         }
         treasureActionButton.focus({ preventScroll: true });
     }
@@ -5929,6 +6003,7 @@ document.addEventListener('DOMContentLoaded', () => {
         heroEl.classList.add(attackClass);
         spawnClassProjectile();
         spawnAttackSpark();
+        window.CavesAudio?.play?.('whoosh');
         setTimeout(() => enemyEl.classList.add('enemy-hit'), 140);
 
         setTimeout(() => {
@@ -5990,12 +6065,9 @@ document.addEventListener('DOMContentLoaded', () => {
         feedback.textContent = tStr('remind_prompt', hero.gender);
         setQuestionRowActionMode('next-remind');
         window.CavesAudio?.play?.('remind');
-        window.CavesNative?.haptic?.('tap');
     });
 
     document.getElementById('btn-inline-next').addEventListener('click', () => {
-        window.CavesAudio?.play?.('tap');
-        window.CavesNative?.haptic?.('tap');
         advanceFromInlineNext();
     });
 
@@ -6014,7 +6086,6 @@ document.addEventListener('DOMContentLoaded', () => {
             quest.inputStr = '';
             updateQuestionDisplay();
             window.CavesAudio?.play?.('clear');
-            window.CavesNative?.haptic?.('tap');
         } else if (val === 'submit') {
             if (quest.inputStr !== '') {
                 evaluateAnswer(parseInt(quest.inputStr, 10));
@@ -6024,7 +6095,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 quest.inputStr += val;
                 updateQuestionDisplay();
                 window.CavesAudio?.play?.('tap');
-                window.CavesNative?.haptic?.('tap');
             }
         }
     });
@@ -6077,13 +6147,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 setupEncounterVisuals(false, lostPipIndex);
             }
 
-            if (encounterCleared) {
-                window.CavesAudio?.play?.('monsterDefeat');
-                window.CavesNative?.haptic?.('victory');
-            } else {
-                window.CavesAudio?.play?.('correct', { streak: quest.streak });
-                window.CavesNative?.haptic?.('correct');
-            }
+            const hitStreak = quest.streak;
+            window.CavesNative?.haptic?.(encounterCleared ? 'victory' : 'correct');
+            setTimeout(() => {
+                if (encounterCleared) {
+                    window.CavesAudio?.play?.('monsterDefeat');
+                } else {
+                    window.CavesAudio?.play?.('correct', { streak: hitStreak });
+                }
+            }, 135);
 
             triggerAttackAnimation(() => {
                 setupEncounterVisuals(false, -1);
@@ -6191,7 +6263,6 @@ document.addEventListener('DOMContentLoaded', () => {
             showScreen('screen-status');
             if (!aborted) {
                 launchConfetti('confetti-layer', 42);
-                window.CavesAudio?.play?.('caveComplete');
                 window.CavesNative?.haptic?.('victory');
             }
             return;
@@ -6235,7 +6306,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!aborted) {
             launchConfetti('confetti-layer', 42);
-            window.CavesAudio?.play?.('caveComplete');
             window.CavesNative?.haptic?.('victory');
         }
     }
@@ -6256,6 +6326,10 @@ document.addEventListener('DOMContentLoaded', () => {
         showScreen('screen-caves');
     } else {
         showScreen('screen-creator');
+    }
+
+    if (settings.musicEnabled) {
+        window.CavesAudio?.startMusic?.();
     }
 
     if (isNativeApp) {

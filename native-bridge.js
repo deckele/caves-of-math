@@ -6,6 +6,25 @@
 (function initWebNativeBridge() {
     if (window.CavesNative) return;
 
+    let hapticsEnabled = true;
+
+    function triggerWebVibrate(type) {
+        if (!hapticsEnabled || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+        try {
+            if (type === 'tap') {
+                navigator.vibrate(10);
+            } else if (type === 'correct') {
+                navigator.vibrate(18);
+            } else if (type === 'wrong') {
+                navigator.vibrate([18, 35, 18]);
+            } else if (type === 'victory' || type === 'chest') {
+                navigator.vibrate([20, 40, 32]);
+            }
+        } catch {
+            // Ignore vibration errors on unsupported browsers
+        }
+    }
+
     window.CavesNative = {
         isNative: () => false,
         platform: () => 'web',
@@ -18,7 +37,11 @@
         },
         hideSplash: async () => {},
         exitApp: async () => false,
-        haptic: () => {},
+        setHapticsEnabled: (enabled) => {
+            hapticsEnabled = Boolean(enabled);
+        },
+        isHapticsEnabled: () => hapticsEnabled,
+        haptic: triggerWebVibrate,
         storage: {
             set: async () => {},
             remove: async () => {},

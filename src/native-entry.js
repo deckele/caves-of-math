@@ -9,6 +9,7 @@ const isNative = () => Capacitor.isNativePlatform();
 const platform = () => Capacitor.getPlatform();
 
 let initialized = false;
+let hapticsEnabled = true;
 
 async function configureSystemChrome() {
     if (!isNative()) return;
@@ -33,7 +34,7 @@ async function hideSplash() {
 }
 
 function triggerHaptic(type) {
-    if (!isNative()) return;
+    if (!isNative() || !hapticsEnabled) return;
     try {
         if (type === 'tap') {
             Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
@@ -85,6 +86,10 @@ window.CavesNative = {
             return false;
         }
     },
+    setHapticsEnabled(enabled) {
+        hapticsEnabled = Boolean(enabled);
+    },
+    isHapticsEnabled: () => hapticsEnabled,
     haptic: triggerHaptic,
     storage: {
         async set(key, rawJsonString) {
@@ -115,7 +120,6 @@ window.CavesNative = {
                 try {
                     const existing = window.localStorage.getItem(key);
                     if (existing !== null) {
-                        // Ensure native Preferences stays synced with existing localStorage
                         Preferences.set({ key, value: existing }).catch(() => {});
                         continue;
                     }

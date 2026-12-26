@@ -54,12 +54,31 @@ def run_qa():
 
             page.goto(f"{base_url}/index.html", wait_until="networkidle")
 
-            # Verify CavesAudio & CavesNative loaded
-            apis = page.evaluate("() => ({ audio: typeof window.CavesAudio?.play, native: typeof window.CavesNative?.init })")
-            assert apis["audio"] == "function", f"Missing CavesAudio: {apis}"
-            assert apis["native"] == "function", f"Missing CavesNative: {apis}"
+            # Verify CavesAudio & CavesNative loaded and wrap with spies to assert contextual SFX & haptics
+            apis = page.evaluate("""() => {
+                window.__sfxLog = [];
+                window.__hapticLog = [];
+                const origPlay = window.CavesAudio.play;
+                window.CavesAudio.play = (name, opts) => {
+                    window.__sfxLog.push(name);
+                    return origPlay(name, opts);
+                };
+                const origHaptic = window.CavesNative.haptic;
+                window.CavesNative.haptic = (type) => {
+                    if (window.CavesNative.isHapticsEnabled()) window.__hapticLog.push(type);
+                    return origHaptic(type);
+                };
+                return {
+                    audio: typeof window.CavesAudio?.play,
+                    startMusic: typeof window.CavesAudio?.startMusic,
+                    native: typeof window.CavesNative?.init,
+                    hapticsEnabled: window.CavesNative?.isHapticsEnabled?.()
+                };
+            }""")
+            assert apis["audio"] == "function" and apis["startMusic"] == "function", f"Missing CavesAudio: {apis}"
+            assert apis["native"] == "function" and apis["hapticsEnabled"] is True, f"Missing CavesNative: {apis}"
 
-            # Check Character Creator screen
+            # Check Character Creator screen + universal haptics + green confirm click
             assert page.locator("#screen-creator.active").is_visible()
             page.fill("#hero-name", "Maya")
             page.click("#btn-gender-female")
@@ -67,31 +86,40 @@ def run_qa():
             page.select_option("#accessory", "wizard-hat")
             page.screenshot(path=str(OUT_DIR / "iphone_01_creator_en.png"))
 
-            # Enter Cave Map
+            # Enter Cave Map (green confirm button)
             page.click("#btn-start-adventure")
             page.wait_for_selector("#screen-caves.active")
+            logs = page.evaluate("() => ({ sfx: window.__sfxLog.slice(), haptics: window.__hapticLog.slice() })")
+            assert "confirm" in logs["sfx"], f"Expected confirm click on green Start button: {logs}"
+            assert logs["haptics"].count("tap") >= 2, f"Expected universal button haptics on gender + start: {logs}"
+
             overflow = page.evaluate("() => document.documentElement.scrollWidth > document.documentElement.clientWidth")
             assert not overflow, "Horizontal overflow on iPhone Cave Map"
             page.screenshot(path=str(OUT_DIR / "iphone_02_caves_en.png"))
 
-            # Open Settings, verify SFX & Music toggles & Hebrew switch
+            # Open Settings, verify SFX, Music & Haptics toggles & Hebrew switch
             page.click("#btn-open-settings")
             page.wait_for_selector("#screen-settings.active")
             assert page.locator("#setting-sfx").is_checked()
             assert page.locator("#setting-music").is_checked()
+            assert page.locator("#setting-haptics").is_checked()
             page.screenshot(path=str(OUT_DIR / "iphone_03_settings_en.png"))
 
-            # Toggle SFX off & back on, verify persisted in localStorage
+            # Toggle SFX and Haptics off & back on, verify persisted & respected
             page.locator("#setting-sfx").uncheck(force=True)
-            saved = page.evaluate("() => JSON.parse(localStorage.getItem('mathQuest.settings.v1'))")
-            assert saved["sfxEnabled"] is False, f"SFX setting not persisted: {saved}"
+            page.locator("#setting-haptics").uncheck(force=True)
+            saved = page.evaluate("() => ({ storage: JSON.parse(localStorage.getItem('mathQuest.settings.v1')), hapticsOn: window.CavesNative.isHapticsEnabled() })")
+            assert saved["storage"]["sfxEnabled"] is False, f"SFX setting not persisted: {saved}"
+            assert saved["storage"]["hapticsEnabled"] is False and saved["hapticsOn"] is False, f"Haptics setting not persisted: {saved}"
             page.locator("#setting-sfx").check(force=True)
+            page.locator("#setting-haptics").check(force=True)
 
-            # Switch to Hebrew and verify translated audio labels
+            # Switch to Hebrew and verify translated audio & haptics labels
             page.click("#btn-lang-he")
             sfx_label = page.locator('[data-i18n="settings_sfx"]').inner_text()
             music_label = page.locator('[data-i18n="settings_music"]').inner_text()
-            assert "צלילי" in sfx_label and "מוזיקת" in music_label, f"Bad HE labels: {sfx_label}, {music_label}"
+            haptics_label = page.locator('[data-i18n="settings_haptics"]').inner_text()
+            assert "צלילי" in sfx_label and "מוזיקת" in music_label and "רטט" in haptics_label, f"Bad HE labels: {sfx_label}, {music_label}, {haptics_label}"
             page.screenshot(path=str(OUT_DIR / "iphone_03_settings_he.png"))
 
             # Back to English & caves, launch Cave x2 and solve 1 question
@@ -102,6 +130,7 @@ def run_qa():
             page.wait_for_selector("#screen-game.active")
 
             # Read current question and solve it using the keypad
+            page.evaluate("() => { window.__sfxLog = []; window.__hapticLog = []; }")
             q_text = page.locator("#question-box").inner_text()
             parts = q_text.replace("=", "").replace("?", "").strip().split("×")
             ans = str(int(parts[0].strip()) * int(parts[1].strip()))
@@ -109,9 +138,13 @@ def run_qa():
                 page.locator(f'#keypad .key[data-val="{digit}"]').click()
             page.screenshot(path=str(OUT_DIR / "iphone_04_game_en.png"))
             page.locator('#keypad .key[data-val="submit"]').click()
-            page.wait_for_timeout(650)
+            page.wait_for_timeout(700)
             streak_text = page.locator("#hud-streak").inner_text()
             assert "1" in streak_text, f"Expected streak 1 after correct answer, got: {streak_text}"
+            combat_logs = page.evaluate("() => ({ sfx: window.__sfxLog.slice(), haptics: window.__hapticLog.slice() })")
+            assert "confirm" in combat_logs["sfx"], f"Expected confirm click on Attack button: {combat_logs}"
+            assert "whoosh" in combat_logs["sfx"], f"Expected attack whoosh SFX: {combat_logs}"
+            assert "correct" in combat_logs["sfx"], f"Expected correct impact chime SFX: {combat_logs}"
 
             # Test Tip modal
             page.click("#btn-open-tip")
