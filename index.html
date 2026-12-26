@@ -1016,6 +1016,44 @@
             white-space: nowrap;
         }
 
+        .btn-mute-hud {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 999px;
+            width: 28px;
+            height: 24px;
+            padding: 0;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background-color 0.12s ease, opacity 0.12s ease, transform 0.1s ease;
+        }
+
+        .btn-mute-hud:active {
+            transform: scale(0.94);
+        }
+
+        .btn-mute-hud.muted {
+            background: rgba(15, 23, 42, 0.45);
+            border-color: rgba(255, 255, 255, 0.24);
+            color: #cbd5e1;
+        }
+
+        .btn-mute-hud .icon-muted {
+            display: none;
+        }
+
+        .btn-mute-hud.muted .icon-unmuted {
+            display: none;
+        }
+
+        .btn-mute-hud.muted .icon-muted {
+            display: block;
+        }
+
         .btn-tip-hud {
             background: #fef08a;
             color: #713f12;
@@ -2616,6 +2654,18 @@
                 <span class="hud-badge" id="hud-streak">רצף: 0</span>
             </div>
             <div class="hud-right">
+                <button class="btn-mute-hud" id="btn-toggle-mute" type="button" aria-label="השתק צלילים" title="השתק צלילים" aria-pressed="false">
+                    <svg class="icon-unmuted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                    </svg>
+                    <svg class="icon-muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+                        <line x1="23" y1="9" x2="17" y2="15" />
+                        <line x1="17" y1="9" x2="23" y2="15" />
+                    </svg>
+                </button>
                 <button class="btn-tip-hud" id="btn-open-tip" type="button">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M9 18h6" />
@@ -2899,6 +2949,8 @@ document.addEventListener('DOMContentLoaded', () => {
             settings_haptics: 'משוב רטט',
             btn_back_caves: 'חזרה למערות',
             btn_tip: 'טיפ',
+            btn_mute_audio: 'השתק צלילים ומוזיקה',
+            btn_unmute_audio: 'הפעל צלילים ומוזיקה',
             btn_abort_run: 'סיום ההרפתקה',
             tip_modal_title: (t) => `טיפ ללוח <bdi dir="ltr">×${t}</bdi>`,
             hud_table: (t) => `לוח <bdi dir="ltr">×${t}</bdi>`,
@@ -3061,6 +3113,8 @@ document.addEventListener('DOMContentLoaded', () => {
             settings_haptics: 'Haptic feedback',
             btn_back_caves: 'Back to Caves',
             btn_tip: 'Tip',
+            btn_mute_audio: 'Mute sound and music',
+            btn_unmute_audio: 'Unmute sound and music',
             btn_abort_run: 'Abort Run',
             tip_modal_title: (t) => `Tip for Table <bdi dir="ltr">×${t}</bdi>`,
             hud_table: (t) => `Table of <bdi dir="ltr">${t}</bdi>`,
@@ -4519,6 +4573,7 @@ document.addEventListener('DOMContentLoaded', () => {
         syncGenderButtons();
         syncHeroNameDisplays();
         rebuildTableSelectOptions();
+        updateHudMuteButton();
 
         if (document.getElementById('screen-caves').classList.contains('active')) {
             renderCaveGrid();
@@ -4557,12 +4612,32 @@ document.addEventListener('DOMContentLoaded', () => {
         window.CavesAudio?.play?.('tap');
     });
 
+    const hudMuteBtn = document.getElementById('btn-toggle-mute');
+    let preMuteAudio = {
+        sfx: settings.sfxEnabled || (!settings.sfxEnabled && !settings.musicEnabled),
+        music: settings.musicEnabled || (!settings.sfxEnabled && !settings.musicEnabled)
+    };
+
+    function updateHudMuteButton() {
+        if (!hudMuteBtn) return;
+        const isMuted = !settings.sfxEnabled && !settings.musicEnabled;
+        hudMuteBtn.classList.toggle('muted', isMuted);
+        hudMuteBtn.setAttribute('aria-pressed', String(isMuted));
+        const label = tStr(isMuted ? 'btn_unmute_audio' : 'btn_mute_audio');
+        hudMuteBtn.setAttribute('aria-label', label);
+        hudMuteBtn.setAttribute('title', label);
+    }
+
     const sfxToggle = document.getElementById('setting-sfx');
     sfxToggle.checked = settings.sfxEnabled;
     sfxToggle.addEventListener('change', () => {
         settings.sfxEnabled = sfxToggle.checked;
+        if (settings.sfxEnabled || settings.musicEnabled) {
+            preMuteAudio = { sfx: settings.sfxEnabled, music: settings.musicEnabled };
+        }
         window.CavesAudio?.setSfxEnabled?.(settings.sfxEnabled);
         persistSettings();
+        updateHudMuteButton();
         if (settings.sfxEnabled) {
             window.CavesAudio?.play?.('confirm');
         }
@@ -4572,10 +4647,37 @@ document.addEventListener('DOMContentLoaded', () => {
     musicToggle.checked = settings.musicEnabled;
     musicToggle.addEventListener('change', () => {
         settings.musicEnabled = musicToggle.checked;
+        if (settings.sfxEnabled || settings.musicEnabled) {
+            preMuteAudio = { sfx: settings.sfxEnabled, music: settings.musicEnabled };
+        }
         window.CavesAudio?.setMusicEnabled?.(settings.musicEnabled);
         persistSettings();
+        updateHudMuteButton();
         window.CavesAudio?.play?.('tap');
     });
+
+    if (hudMuteBtn) {
+        hudMuteBtn.addEventListener('click', () => {
+            const currentlyMuted = !settings.sfxEnabled && !settings.musicEnabled;
+            if (!currentlyMuted) {
+                preMuteAudio = { sfx: settings.sfxEnabled, music: settings.musicEnabled };
+                settings.sfxEnabled = false;
+                settings.musicEnabled = false;
+            } else {
+                settings.sfxEnabled = preMuteAudio.sfx || (!preMuteAudio.sfx && !preMuteAudio.music);
+                settings.musicEnabled = preMuteAudio.music || (!preMuteAudio.sfx && !preMuteAudio.music);
+            }
+            sfxToggle.checked = settings.sfxEnabled;
+            musicToggle.checked = settings.musicEnabled;
+            window.CavesAudio?.setSfxEnabled?.(settings.sfxEnabled);
+            window.CavesAudio?.setMusicEnabled?.(settings.musicEnabled);
+            persistSettings();
+            updateHudMuteButton();
+            if (settings.sfxEnabled) {
+                window.CavesAudio?.play?.('tick');
+            }
+        });
+    }
 
     const hapticsToggle = document.getElementById('setting-haptics');
     hapticsToggle.checked = settings.hapticsEnabled;
@@ -4589,9 +4691,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // --- UNIVERSAL BUTTON HAPTICS & CONFIRM CLICK SOUND ---
+    // --- UNIVERSAL BUTTON HAPTICS & GENTLE CONFIRM SOUND ---
     // Guarantees consistent haptic feedback on EVERY interactive control across all screens
-    // and plays a crisp small click on green primary confirm/action buttons.
+    // and plays gentle contextual sounds on confirm, cancel/back, and regular buttons.
     document.getElementById('app').addEventListener('click', (e) => {
         const control = e.target.closest('button, .swatch, .cave-card, input[type="checkbox"]');
         if (!control || control.disabled) return;
@@ -4630,7 +4732,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Green forward confirm / primary action buttons get a crisp small click sound
+        // Green forward confirm / primary action buttons get a gentle confirmation chime
         const isGreenConfirm =
             (control.classList.contains('btn') && !control.classList.contains('btn-secondary') && !control.classList.contains('btn-reset-cave'))
             || control.classList.contains('submit')
@@ -4646,6 +4748,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const hasDedicatedAudio =
             control.classList.contains('key')
             || control.id === 'btn-remind'
+            || control.id === 'btn-toggle-mute'
             || control.id === 'btn-grandmaster-reveal'
             || control.type === 'checkbox';
 

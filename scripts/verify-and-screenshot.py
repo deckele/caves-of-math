@@ -164,6 +164,31 @@ def run_qa():
             assert "whoosh" in combat_logs["sfx"], f"Expected attack whoosh SFX: {combat_logs}"
             assert "correct" in combat_logs["sfx"], f"Expected correct impact chime SFX: {combat_logs}"
 
+            # Test HUD mute button (toggles both music & SFX without affecting haptics)
+            page.click("#btn-toggle-mute")
+            muted_state = page.evaluate("""() => ({
+                sfx: window.CavesAudio.isSfxEnabled(),
+                music: window.CavesAudio.isMusicEnabled(),
+                haptics: window.CavesNative.isHapticsEnabled(),
+                btnMuted: document.getElementById('btn-toggle-mute').classList.contains('muted'),
+                sfxToggle: document.getElementById('setting-sfx').checked,
+                musicToggle: document.getElementById('setting-music').checked
+            })""")
+            assert muted_state == {
+                "sfx": False, "music": False, "haptics": True,
+                "btnMuted": True, "sfxToggle": False, "musicToggle": False
+            }, f"Unexpected muted state: {muted_state}"
+            page.click("#btn-toggle-mute")
+            unmuted_state = page.evaluate("""() => ({
+                sfx: window.CavesAudio.isSfxEnabled(),
+                music: window.CavesAudio.isMusicEnabled(),
+                haptics: window.CavesNative.isHapticsEnabled(),
+                btnMuted: document.getElementById('btn-toggle-mute').classList.contains('muted')
+            })""")
+            assert unmuted_state == {
+                "sfx": True, "music": True, "haptics": True, "btnMuted": False
+            }, f"Unexpected unmuted state: {unmuted_state}"
+
             # Test Tip modal
             page.click("#btn-open-tip")
             page.wait_for_selector("#modal-tip.active")

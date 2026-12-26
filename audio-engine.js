@@ -503,21 +503,13 @@
                 break;
 
             case 'tap':
-                playTone(sfxGain, 580, 0, 0.036, { type: 'sine', peak: 0.18, attack: 0.004, endFreq: 650 });
+                playTone(sfxGain, 540, 0, 0.036, { type: 'sine', peak: 0.14, attack: 0.006, endFreq: 600 });
                 break;
 
             case 'confirm':
-                // Crisp, pleasant small click for green primary confirm / attack buttons
-                playTone(sfxGain, 840, 0, 0.052, { type: 'triangle', peak: 0.34, attack: 0.003, endFreq: 1180 });
-                playFilteredNoise(sfxGain, 0, 0.024, {
-                    filterType: 'highpass',
-                    startFreq: 2400,
-                    peakFreq: 2400,
-                    endFreq: 1800,
-                    q: 1.0,
-                    peak: 0.16,
-                    attack: 0.002
-                });
+                // Soft, gentle two-note crystal chime for green confirm/action buttons (no harsh TOCK)
+                playTone(sfxGain, N.E5, 0, 0.095, { type: 'sine', peak: 0.16, attack: 0.01 });
+                playTone(sfxGain, N.A5, 0.042, 0.13, { type: 'sine', peak: 0.18, attack: 0.012 });
                 break;
 
             case 'whoosh':
