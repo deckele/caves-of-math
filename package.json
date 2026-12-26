@@ -1,0 +1,33 @@
+{
+  "name": "caves-of-math",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Caves of Math — bilingual multiplication tables adventure game for kids (Web PWA, iOS, Android).",
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "cap:sync": "npm run build:web && npx cap sync",
+    "cap:assets": "npx capacitor-assets generate --iconBackgroundColor '#120e82' --iconBackgroundColorDark '#120e82' --splashBackgroundColor '#120e82' --splashBackgroundColorDark '#120e82'",
+    "android:debug": "npm run cap:sync && cd android && ./gradlew assembleDebug",
+    "android:bundle": "npm run cap:sync && cd android && ./gradlew bundleRelease"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/deckele/caves-of-math.git"
+  },
+  "dependencies": {
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/haptics": "^8.0.0",
+    "@capacitor/keyboard": "^8.0.0",
+    "@capacitor/preferences": "^8.0.0",
+    "@capacitor/splash-screen": "^8.0.0",
+    "@capacitor/status-bar": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
+    "esbuild": "^0.25.0"
+  }
+}

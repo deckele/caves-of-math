@@ -1,0 +1,25 @@
+node_modules/
+www/
+.DS_Store
+*.log
+
+# Android build & signing secrets
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/public/
+*.keystore
+*.jks
+key.properties
+
+# iOS build & signing secrets
+ios/App/App/public/
+ios/App/build/
+ios/DerivedData/
+*.p12
+*.mobileprovision
+*.cer
+
+# Generated test/screenshot scratch outputs
+store-screenshots/
