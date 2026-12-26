@@ -1,9 +1,12 @@
 /**
  * Caves of Math — Procedural Web Audio Engine
  * Zero external audio files, zero licensing risk, 100% offline, identical across PWA, Android & iOS.
- * - 4 distinct scene music themes: menu (calm), adventure (upbeat), house (whimsical magic), postrun (warm victory)
- * - Contextual SFX: mellow bubble BLUP for number keys, crisp green-button confirm click,
- *   attack whoosh, streak hit chimes, and celebratory confetti fanfare with warm clapping applause.
+ * - 3 distinct scene music themes with smooth fade-out / fade-in transitions:
+ *   1) menu (calm cozy crystal cave — Creator, Cave Map, Settings, Stats)
+ *   2) adventure (heroic, wondrous D-Dorian RPG cave expedition — Journey phase)
+ *   3) house (whimsical 3/4 magical music-box waltz — Sorceress Cosmobria's House)
+ * - Contextual SFX: delicate tick for cancel/back/clear, mellow bubble BLUP for number keys,
+ *   crisp confirm click for green action buttons, attack whoosh, hit chimes, and applause confetti.
  */
 (function initCavesAudio() {
     if (window.CavesAudio) return;
@@ -22,9 +25,11 @@
 
     let currentTheme = 'menu';
     let musicTimer = null;
+    let transitionTimer = null;
     let musicStep = 0;
 
     const N = {
+        Bb2: 116.54,
         C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, Fs3: 185.00, G3: 196.00, A3: 220.00, Bb3: 233.08, B3: 246.94,
         C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.00, Gs4: 415.30, A4: 440.00, Bb4: 466.16, B4: 493.88,
         C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, Fs5: 739.99, G5: 783.99, Gs5: 830.61, A5: 880.00, Bb5: 932.33, B5: 987.77,
@@ -32,7 +37,7 @@
     };
 
     const THEMES = {
-        // 1. Calm cozy crystal-cave theme (Character Creator, Cave Map, Settings, Stats from menu)
+        // 1. Calm cozy crystal-cave theme (Creator, Cave Map, Settings, Stats)
         menu: {
             stepMs: 288, // ~104 BPM
             gain: 0.16,
@@ -68,54 +73,70 @@
                 56: [N.C4, N.E4, N.G4]
             },
             melodyDur: 0.42,
-            shaker: false
+            melodyType: 'sine',
+            arpeggio: null
         },
 
-        // 2. Upbeat, bouncy cave adventure march (Active journey phase)
+        // 2. Heroic, wondrous storybook quest theme (D Dorian / F major RPG expedition)
+        // Steady curious stride (~108 BPM), rising heroic fifths & flowing harp pulse—adventurous without being frantic
         adventure: {
-            stepMs: 236, // ~127 BPM
+            stepMs: 278, // ~108 BPM
             gain: 0.16,
             melody: [
-                // Bar 1 (G)
-                N.G5, 0, N.B5, N.A5, N.G5, N.E5, N.D5, 0,
-                // Bar 2 (Em)
-                N.E5, N.G5, N.B5, 0, N.A5, 0, N.G5, 0,
-                // Bar 3 (C)
-                N.C6, 0, N.B5, N.A5, N.G5, 0, N.E5, N.G5,
-                // Bar 4 (D)
-                N.A5, 0, N.Fs5, 0, N.D5, 0, N.Fs5, N.A5,
-                // Bar 5 (G)
-                N.B5, 0, N.D6, N.B5, N.A5, N.G5, N.E5, 0,
-                // Bar 6 (C -> G)
-                N.C6, N.E6, N.D6, 0, N.B5, 0, N.G5, 0,
-                // Bar 7 (Am -> D)
-                N.A5, 0, N.C6, N.B5, N.A5, N.G5, N.Fs5, N.A5,
-                // Bar 8 (G resolve)
-                N.G5, 0, N.D5, N.G5, N.B5, 0, N.G5, 0
+                // Bar 1 (Dm — heroic rising fifth D5 -> A5)
+                N.D5, 0, N.A5, 0, N.G5, N.F5, N.E5, N.D5,
+                // Bar 2 (C — open horizon)
+                N.E5, 0, N.G5, 0, N.C5, 0, 0, 0,
+                // Bar 3 (Bb — wonder & discovery)
+                N.F5, 0, N.A5, 0, N.G5, N.F5, N.D5, N.F5,
+                // Bar 4 (C -> A — anticipation)
+                N.E5, 0, N.G5, N.A5, N.E5, 0, 0, 0,
+                // Bar 5 (Dm -> F — soaring quest motif)
+                N.A5, 0, N.D6, 0, N.C6, N.A5, N.G5, N.F5,
+                // Bar 6 (Bb -> C — brave climb)
+                N.G5, 0, N.A5, N.Bb5, N.A5, 0, N.G5, 0,
+                // Bar 7 (Gm -> A — turning the corner)
+                N.F5, 0, N.G5, N.F5, N.E5, 0, N.C5, N.E5,
+                // Bar 8 (Dm — grounded resolve)
+                N.D5, 0, 0, N.A4, N.D5, 0, 0, 0
             ],
             bass: [
-                N.G3, 0, N.D3, 0, N.G3, 0, N.B3, 0,
-                N.E3, 0, N.B3, 0, N.E3, 0, N.G3, 0,
-                N.C3, 0, N.G3, 0, N.C4, 0, N.G3, 0,
-                N.D3, 0, N.A3, 0, N.D3, 0, N.Fs3, 0,
-                N.G3, 0, N.D3, 0, N.G3, 0, N.B3, 0,
-                N.C3, 0, N.G3, 0, N.G3, 0, N.D3, 0,
-                N.A3, 0, N.E3, 0, N.D3, 0, N.A3, 0,
-                N.G3, 0, N.D3, 0, N.G3, 0, 0, 0
+                N.D3, 0, 0, N.A3, N.D3, 0, N.A3, 0,
+                N.C3, 0, 0, N.G3, N.C3, 0, N.G3, 0,
+                N.Bb2, 0, 0, N.F3, N.Bb2, 0, N.F3, 0,
+                N.C3, 0, N.G3, 0, N.A3, 0, N.E3, 0,
+                N.D3, 0, 0, N.A3, N.F3, 0, N.C4, 0,
+                N.Bb2, 0, 0, N.F3, N.C3, 0, N.G3, 0,
+                N.G3, 0, 0, N.D3, N.A3, 0, N.E3, 0,
+                N.D3, 0, 0, N.A3, N.D3, 0, 0, 0
+            ],
+            // Gentle plucked harp/lute inner stride giving an adventurous forward motion
+            arpeggio: [
+                0, N.A4, 0, N.F4, 0, N.A4, 0, N.F4,
+                0, N.G4, 0, N.E4, 0, N.G4, 0, N.E4,
+                0, N.F4, 0, N.D4, 0, N.F4, 0, N.D4,
+                0, N.G4, 0, N.E4, 0, N.E4, 0, N.A4,
+                0, N.A4, 0, N.F4, 0, N.C5, 0, N.A4,
+                0, N.F4, 0, N.D4, 0, N.G4, 0, N.E4,
+                0, N.Bb4, 0, N.G4, 0, N.A4, 0, N.E4,
+                0, N.A4, 0, N.F4, 0, N.A4, 0, 0
             ],
             chords: {
-                0: [N.G4, N.B4, N.D5],
-                8: [N.E4, N.G4, N.B4],
-                16: [N.C4, N.E4, N.G4],
-                24: [N.D4, N.Fs4, N.A4],
-                32: [N.G4, N.B4, N.D5],
-                40: [N.C4, N.E4, N.G4],
-                48: [N.A3, N.C4, N.E4],
-                52: [N.D4, N.Fs4, N.A4],
-                56: [N.G4, N.B4, N.D5]
+                0: [N.D4, N.F4, N.A4],
+                8: [N.C4, N.E4, N.G4],
+                16: [N.Bb3, N.D4, N.F4],
+                24: [N.C4, N.E4, N.G4],
+                28: [N.A3, N.E4, N.A4],
+                32: [N.D4, N.F4, N.A4],
+                36: [N.F4, N.A4, N.C5],
+                40: [N.Bb3, N.D4, N.F4],
+                44: [N.C4, N.E4, N.G4],
+                48: [N.G3, N.Bb3, N.D4],
+                52: [N.A3, N.E4, N.A4],
+                56: [N.D4, N.F4, N.A4]
             },
-            melodyDur: 0.3,
-            shaker: true
+            melodyDur: 0.48,
+            melodyType: 'triangle'
         },
 
         // 3. Whimsical magical music-box waltz (Sorceress Cosmobria's House stage)
@@ -123,21 +144,13 @@
             stepMs: 258, // Gentle 3/4 fairy-tale sway (6 eighth-notes per bar × 8 bars = 48 steps)
             gain: 0.16,
             melody: [
-                // Bar 1 (Am)
                 N.E5, N.A5, N.C6, N.B5, N.A5, N.E5,
-                // Bar 2 (Fmaj7)
                 N.F5, N.A5, N.C6, N.E6, N.C6, 0,
-                // Bar 3 (Dm7)
                 N.D5, N.F5, N.A5, N.C6, N.B5, N.A5,
-                // Bar 4 (E7 -> magical sparkle)
                 N.Gs5, 0, N.B5, N.E6, N.B5, 0,
-                // Bar 5 (Am)
                 N.A5, N.C6, N.E6, N.D6, N.C6, N.A5,
-                // Bar 6 (G6)
                 N.G5, N.B5, N.D6, N.B5, N.G5, 0,
-                // Bar 7 (F -> E)
                 N.F5, N.A5, N.C6, N.B5, N.Gs5, N.E5,
-                // Bar 8 (Am resolve)
                 N.A5, 0, N.E5, N.A5, N.C6, 0
             ],
             bass: [
@@ -162,54 +175,8 @@
                 42: [N.A3, N.C4, N.E4]
             },
             melodyDur: 0.48,
-            shaker: false
-        },
-
-        // 4. Warm, proud sunny victory lounge theme (Post-run results screen only)
-        postrun: {
-            stepMs: 274, // ~109 BPM
-            gain: 0.16,
-            melody: [
-                // Bar 1 (F)
-                N.C5, 0, N.F5, N.G5, N.A5, 0, N.C6, 0,
-                // Bar 2 (Dm7)
-                N.A5, 0, N.G5, N.F5, N.D5, 0, N.F5, 0,
-                // Bar 3 (Bb)
-                N.Bb5, 0, N.A5, N.G5, N.F5, 0, N.D5, N.F5,
-                // Bar 4 (C7)
-                N.G5, 0, N.A5, 0, N.C6, 0, 0, 0,
-                // Bar 5 (F)
-                N.F6, 0, N.E6, N.D6, N.C6, 0, N.A5, 0,
-                // Bar 6 (Bb -> F)
-                N.Bb5, 0, N.D6, N.C6, N.A5, 0, N.F5, 0,
-                // Bar 7 (Gm7 -> C)
-                N.G5, 0, N.A5, N.Bb5, N.C6, 0, N.G5, N.A5,
-                // Bar 8 (F resolve)
-                N.F5, 0, N.A5, 0, N.C6, 0, 0, 0
-            ],
-            bass: [
-                N.F3, 0, 0, 0, N.C4, 0, N.A3, 0,
-                N.D3, 0, 0, 0, N.A3, 0, N.F3, 0,
-                N.Bb3, 0, 0, 0, N.F3, 0, N.D3, 0,
-                N.C3, 0, 0, 0, N.G3, 0, N.E3, 0,
-                N.F3, 0, 0, 0, N.C4, 0, N.A3, 0,
-                N.Bb3, 0, 0, 0, N.F3, 0, N.A3, 0,
-                N.G3, 0, 0, 0, N.C3, 0, N.G3, 0,
-                N.F3, 0, 0, 0, N.C4, 0, 0, 0
-            ],
-            chords: {
-                0: [N.F4, N.A4, N.C5],
-                8: [N.D4, N.F4, N.A4],
-                16: [N.Bb3, N.D4, N.F4],
-                24: [N.C4, N.E4, N.G4],
-                32: [N.F4, N.A4, N.C5],
-                40: [N.Bb3, N.D4, N.F4],
-                48: [N.G3, N.Bb3, N.D4],
-                52: [N.C4, N.E4, N.G4],
-                56: [N.F4, N.A4, N.C5]
-            },
-            melodyDur: 0.44,
-            shaker: false
+            melodyType: 'sine',
+            arpeggio: null
         }
     };
 
@@ -284,7 +251,7 @@
             overtone.type = 'triangle';
             overtone.frequency.setValueAtTime(freq * 2, now);
             overEnv.gain.setValueAtTime(0.0001, now);
-            overEnv.gain.linearRampToValueAtTime(peak * 0.2, now + attack);
+            overEnv.gain.linearRampToValueAtTime(peak * 0.16, now + attack);
             overEnv.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.6);
             overtone.connect(overEnv);
             overEnv.connect(dest);
@@ -333,14 +300,12 @@
 
     function playClappingApplause(startOffset = 0.14) {
         if (!ctx || !sfxGain) return;
-        // Layered warm hand-claps with organic timing & spectral variation
         const totalClaps = 28;
         const durationSpan = 1.35;
         for (let i = 0; i < totalClaps; i++) {
             const progress = i / (totalClaps - 1);
             const jitter = (Math.random() - 0.5) * 0.045;
             const t = Math.max(0, startOffset + progress * durationSpan + jitter);
-            // Natural swell-in then gentle fade-out
             const envelope = progress < 0.2
                 ? 0.45 + (progress / 0.2) * 0.55
                 : Math.max(0.18, 1.0 - ((progress - 0.2) / 0.8) * 0.78);
@@ -371,54 +336,57 @@
         const idx = musicStep % len;
         const melFreq = theme.melody[idx];
         const bassFreq = theme.bass[idx];
+        const arpFreq = theme.arpeggio ? theme.arpeggio[idx] : 0;
         const chord = theme.chords[idx];
 
         if (chord) {
             chord.forEach((f) => {
-                playTone(musicGain, f, 0, 1.05, {
+                playTone(musicGain, f, 0, 1.15, {
                     type: 'sine',
                     peak: 0.13,
-                    attack: 0.045
+                    attack: 0.055
                 });
+            });
+        }
+        if (arpFreq) {
+            playTone(musicGain, arpFreq, 0, 0.28, {
+                type: 'sine',
+                peak: 0.18,
+                attack: 0.008
             });
         }
         if (melFreq) {
             playTone(musicGain, melFreq, 0, theme.melodyDur, {
-                type: 'sine',
-                peak: 0.48,
-                attack: 0.012,
+                type: theme.melodyType || 'sine',
+                peak: theme.melodyType === 'triangle' ? 0.38 : 0.48,
+                attack: 0.015,
                 shimmer: true
             });
         }
         if (bassFreq) {
-            playTone(musicGain, bassFreq, 0, 0.55, {
+            playTone(musicGain, bassFreq, 0, 0.58, {
                 type: 'triangle',
                 peak: 0.32,
-                attack: 0.018
-            });
-        }
-        if (theme.shaker && idx % 2 === 1) {
-            // Very soft rhythmic brush/shaker tick for upbeat adventure groove
-            playFilteredNoise(musicGain, 0, 0.035, {
-                filterType: 'highpass',
-                startFreq: 5200,
-                peakFreq: 5600,
-                endFreq: 4200,
-                q: 0.8,
-                peak: 0.075,
-                attack: 0.004
+                attack: 0.02
             });
         }
 
         musicStep = (musicStep + 1) % len;
     }
 
-    function startMusicLoop() {
+    function startMusicLoop({ fadeInSec = 0 } = {}) {
         if (!musicEnabled || !appActive) return;
         const audio = ensureContext();
         if (!audio) return;
 
         const theme = THEMES[currentTheme] || THEMES.menu;
+        if (fadeInSec > 0 && musicGain) {
+            const now = audio.currentTime;
+            musicGain.gain.cancelScheduledValues(now);
+            musicGain.gain.setValueAtTime(0.0001, now);
+            musicGain.gain.linearRampToValueAtTime(theme.gain, now + fadeInSec);
+        }
+
         if (!musicTimer) {
             musicTimer = window.setInterval(tickMusic, theme.stepMs);
         }
@@ -443,27 +411,40 @@
 
     function setTheme(themeName) {
         const next = THEMES[themeName] ? themeName : 'menu';
-        if (next === currentTheme) return;
+        if (next === currentTheme && !transitionTimer) return;
 
-        currentTheme = next;
-        musicStep = 0;
-
-        if (musicGain && ctx && musicEnabled) {
-            const target = THEMES[currentTheme].gain;
-            const now = ctx.currentTime;
-            musicGain.gain.cancelScheduledValues(now);
-            musicGain.gain.setTargetAtTime(0.01, now, 0.03);
-            musicGain.gain.setTargetAtTime(target, now + 0.08, 0.06);
+        if (transitionTimer) {
+            window.clearTimeout(transitionTimer);
+            transitionTimer = null;
         }
 
-        if (musicTimer) {
-            stopMusicLoop();
+        // If music isn't active yet, just switch target silently
+        if (!musicEnabled || !appActive || !ctx || ctx.state !== 'running' || !musicTimer) {
+            currentTheme = next;
+            musicStep = 0;
             if (musicEnabled && appActive) {
-                startMusicLoop();
+                startMusicLoop({ fadeInSec: 0.45 });
             }
-        } else if (musicEnabled && appActive) {
-            startMusicLoop();
+            return;
         }
+
+        // Smooth cinema-style transition: stop new notes, fade old ringing tail out over 380ms,
+        // pause briefly for breath, then gently swell the new theme in over 550ms!
+        stopMusicLoop();
+        const now = ctx.currentTime;
+        const currentGain = Math.max(0.0001, musicGain.gain.value);
+        musicGain.gain.cancelScheduledValues(now);
+        musicGain.gain.setValueAtTime(currentGain, now);
+        musicGain.gain.linearRampToValueAtTime(0.0001, now + 0.38);
+
+        transitionTimer = window.setTimeout(() => {
+            transitionTimer = null;
+            currentTheme = next;
+            musicStep = 0;
+            if (musicEnabled && appActive) {
+                startMusicLoop({ fadeInSec: 0.55 });
+            }
+        }, 430);
     }
 
     function unlockAndSyncAudio() {
@@ -471,9 +452,9 @@
         if (!audio) return;
         if (audio.state === 'suspended' && appActive) {
             audio.resume().then(() => {
-                if (musicEnabled && appActive) startMusicLoop();
+                if (musicEnabled && appActive && !transitionTimer) startMusicLoop();
             }).catch(() => {});
-        } else if (musicEnabled && appActive && !musicTimer) {
+        } else if (musicEnabled && appActive && !musicTimer && !transitionTimer) {
             startMusicLoop();
         }
     }
@@ -491,6 +472,20 @@
         }
 
         switch (name) {
+            case 'tick':
+                // Ultra-light, delicate micro-tick for cancel, back, clear, and dismiss buttons
+                playFilteredNoise(sfxGain, 0, 0.018, {
+                    filterType: 'bandpass',
+                    startFreq: 1800,
+                    peakFreq: 2100,
+                    endFreq: 1400,
+                    q: 2.0,
+                    peak: 0.16,
+                    attack: 0.002
+                });
+                playTone(sfxGain, 980, 0, 0.022, { type: 'sine', peak: 0.12, attack: 0.002, endFreq: 860 });
+                break;
+
             case 'bubble':
                 // Mellow, soft little bubble BLUP for number keypad digits
                 playTone(sfxGain, 270, 0, 0.068, {
@@ -508,25 +503,21 @@
                 break;
 
             case 'tap':
-                playTone(sfxGain, 540, 0, 0.045, { type: 'sine', peak: 0.22, attack: 0.005, endFreq: 620 });
+                playTone(sfxGain, 580, 0, 0.036, { type: 'sine', peak: 0.18, attack: 0.004, endFreq: 650 });
                 break;
 
             case 'confirm':
                 // Crisp, pleasant small click for green primary confirm / attack buttons
-                playTone(sfxGain, 840, 0, 0.052, { type: 'triangle', peak: 0.36, attack: 0.003, endFreq: 1180 });
+                playTone(sfxGain, 840, 0, 0.052, { type: 'triangle', peak: 0.34, attack: 0.003, endFreq: 1180 });
                 playFilteredNoise(sfxGain, 0, 0.024, {
                     filterType: 'highpass',
                     startFreq: 2400,
                     peakFreq: 2400,
                     endFreq: 1800,
                     q: 1.0,
-                    peak: 0.18,
+                    peak: 0.16,
                     attack: 0.002
                 });
-                break;
-
-            case 'clear':
-                playTone(sfxGain, 350, 0, 0.068, { type: 'sine', peak: 0.25, attack: 0.006, endFreq: 230 });
                 break;
 
             case 'whoosh':
@@ -549,7 +540,6 @@
                 break;
 
             case 'correct': {
-                // Sparkling crystal impact chime with subtle streak pitch climb
                 const streak = Math.min(5, Math.max(0, Number(opts.streak) || 0));
                 const mult = Math.pow(2, streak / 12);
                 playTone(sfxGain, N.C5 * mult, 0, 0.14, { type: 'sine', peak: 0.52, shimmer: true });
@@ -576,7 +566,7 @@
                 break;
 
             case 'confetti':
-                // Party-popper POP + joyful celebration fanfare + warm applause clapping!
+                // Party-popper POP + joyful celebration fanfare + warm applause clapping
                 playFilteredNoise(sfxGain, 0, 0.06, {
                     filterType: 'bandpass',
                     startFreq: 1400,
@@ -588,7 +578,6 @@
                 });
                 playTone(sfxGain, 240, 0, 0.065, { type: 'sine', peak: 0.48, attack: 0.003, endFreq: 780 });
 
-                // Rising triumphant fanfare melody
                 [N.C5, N.E5, N.G5, N.C6, N.E6, N.G6].forEach((freq, i) => {
                     playTone(sfxGain, freq, 0.05 + i * 0.068, 0.42, {
                         type: 'sine',
@@ -597,7 +586,6 @@
                         shimmer: true
                     });
                 });
-                // Warm sustained victory chord
                 [N.C5, N.E5, N.G5, N.C6].forEach((freq) => {
                     playTone(sfxGain, freq, 0.42, 0.72, {
                         type: 'triangle',
@@ -605,7 +593,6 @@
                         attack: 0.02
                     });
                 });
-                // Cheerful applause clapping!
                 playClappingApplause(0.16);
                 break;
 
@@ -624,11 +611,17 @@
     function setMusicEnabled(enabled) {
         musicEnabled = Boolean(enabled);
         const target = THEMES[currentTheme]?.gain || 0.16;
+        if (transitionTimer) {
+            window.clearTimeout(transitionTimer);
+            transitionTimer = null;
+        }
         if (musicGain && ctx) {
-            musicGain.gain.setTargetAtTime(musicEnabled ? target : 0, ctx.currentTime, 0.04);
+            const now = ctx.currentTime;
+            musicGain.gain.cancelScheduledValues(now);
+            musicGain.gain.setTargetAtTime(musicEnabled ? target : 0, now, 0.05);
         }
         if (musicEnabled && appActive) {
-            startMusicLoop();
+            startMusicLoop({ fadeInSec: 0.3 });
         } else {
             stopMusicLoop();
         }
@@ -638,6 +631,10 @@
         appActive = Boolean(active);
         if (!ctx) return;
         if (!appActive) {
+            if (transitionTimer) {
+                window.clearTimeout(transitionTimer);
+                transitionTimer = null;
+            }
             stopMusicLoop();
             if (ctx.state === 'running') {
                 ctx.suspend().catch(() => {});
@@ -645,10 +642,10 @@
         } else {
             if (ctx.state === 'suspended' && (musicEnabled || sfxEnabled)) {
                 ctx.resume().then(() => {
-                    if (musicEnabled) startMusicLoop();
+                    if (musicEnabled) startMusicLoop({ fadeInSec: 0.3 });
                 }).catch(() => {});
             } else if (musicEnabled) {
-                startMusicLoop();
+                startMusicLoop({ fadeInSec: 0.3 });
             }
         }
     }

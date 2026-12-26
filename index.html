@@ -4609,7 +4609,28 @@ document.addEventListener('DOMContentLoaded', () => {
             window.CavesNative?.haptic?.(isNumberDigit ? 'tick' : 'tap');
         }
 
-        // Green confirm / primary action buttons get a crisp small click sound
+        // Cancel, back, abort, clear, and dismiss controls get a delicate small tick
+        const isCancelOrBack =
+            control.id === 'btn-back-from-settings'
+            || control.id === 'btn-back-caves'
+            || control.id === 'btn-grandmaster-close'
+            || control.id === 'btn-abort-run'
+            || control.id === 'btn-abort-cancel'
+            || control.id === 'btn-abort-confirm'
+            || control.id === 'btn-quit-cancel'
+            || control.id === 'btn-quit-confirm'
+            || control.id === 'btn-confirm-reset-no'
+            || control.id === 'btn-reset-progress'
+            || control.classList.contains('clear')
+            || control.classList.contains('modal-btn-cancel')
+            || control.classList.contains('modal-btn-danger');
+
+        if (isCancelOrBack) {
+            window.CavesAudio?.play?.('tick');
+            return;
+        }
+
+        // Green forward confirm / primary action buttons get a crisp small click sound
         const isGreenConfirm =
             (control.classList.contains('btn') && !control.classList.contains('btn-secondary') && !control.classList.contains('btn-reset-cave'))
             || control.classList.contains('submit')
@@ -5000,8 +5021,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function syncMusicThemeForScreen(id) {
         if (id === 'screen-game') {
             window.CavesAudio?.setTheme?.(quest && quest.phase === 'house' ? 'house' : 'adventure');
-        } else if (id === 'screen-status') {
-            window.CavesAudio?.setTheme?.(statsHasActiveRun ? 'postrun' : 'menu');
         } else {
             window.CavesAudio?.setTheme?.('menu');
         }
@@ -6098,7 +6117,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (val === 'clear') {
             quest.inputStr = '';
             updateQuestionDisplay();
-            window.CavesAudio?.play?.('clear');
         } else if (val === 'submit') {
             if (quest.inputStr !== '') {
                 evaluateAnswer(parseInt(quest.inputStr, 10));

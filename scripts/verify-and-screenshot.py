@@ -133,10 +133,17 @@ def run_qa():
             page.click("#btn-back-caves")
             page.wait_for_selector("#screen-caves.active")
 
-            # Launch Cave x2 -> verify 'adventure' theme
+            # Launch Cave x2 -> verify smooth transition to 'adventure' theme
             page.locator(".cave-card").nth(1).click()
             page.wait_for_selector("#screen-game.active")
-            assert page.evaluate("() => window.CavesAudio.getTheme()") == "adventure", "Expected upbeat adventure theme during run!"
+            page.wait_for_timeout(500)
+            assert page.evaluate("() => window.CavesAudio.getTheme()") == "adventure", "Expected adventurous theme during run!"
+
+            # Verify Clear plays delicate 'tick' (not old heavy TOCK)
+            page.evaluate("() => { window.__sfxLog = []; window.__hapticLog = []; }")
+            page.locator('#keypad .key[data-val="clear"]').click()
+            clear_sfx = page.evaluate("() => window.__sfxLog.slice()")
+            assert "tick" in clear_sfx, f"Expected delicate tick on Clear button: {clear_sfx}"
 
             # Read current question and solve it using the keypad
             page.evaluate("() => { window.__sfxLog = []; window.__hapticLog = []; }")
@@ -162,14 +169,18 @@ def run_qa():
             page.wait_for_selector("#modal-tip.active")
             page.click("#btn-tip-close")
 
-            # Abort run -> verify post-run Stats gets 'postrun' theme, and Back to Caves returns to 'menu'
+            # Abort run -> verify post-run Stats smoothly transitions back to calm 'menu' theme and abort/back buttons play 'tick'
+            page.evaluate("() => { window.__sfxLog = []; }")
             page.click("#btn-abort-run")
             page.wait_for_selector("#modal-abort.active")
             page.click("#btn-abort-confirm")
             page.wait_for_selector("#screen-status.active")
-            assert page.evaluate("() => window.CavesAudio.getTheme()") == "postrun", "Expected postrun theme after finishing/aborting a run!"
+            page.wait_for_timeout(500)
+            assert page.evaluate("() => window.CavesAudio.getTheme()") == "menu", "Expected calm menu theme on post-run Stats!"
             page.click("#btn-back-caves")
             page.wait_for_selector("#screen-caves.active")
+            nav_sfx = page.evaluate("() => window.__sfxLog.slice()")
+            assert nav_sfx.count("tick") >= 3, f"Expected delicate tick on abort/confirm/back buttons: {nav_sfx}"
             assert page.evaluate("() => window.CavesAudio.getTheme()") == "menu", "Expected menu theme when returning to caves!"
 
             # Verify privacy.html and support.html
