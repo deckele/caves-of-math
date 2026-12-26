@@ -1625,7 +1625,7 @@
                 opacity: 1;
             }
             100% {
-                transform: translateY(880px) rotate(660deg);
+                transform: translateY(calc(100dvh + 40px)) rotate(660deg);
                 opacity: 0.85;
             }
         }
@@ -4601,10 +4601,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const isSubmitWithAnswer = control.id === 'btn-submit' && quest && !quest.locked && !quest.awaitingNextMode && quest.inputStr !== '';
         const isTreasureReveal = control.id === 'btn-grandmaster-reveal';
+        const isNumberDigit = control.classList.contains('key') && control.dataset.val !== 'submit' && control.dataset.val !== 'clear';
 
-        // Semantic actions (answer submit & treasure chest) trigger their own stronger haptics
+        // Semantic actions (answer submit & treasure chest) trigger their own stronger haptics;
+        // number keypad digits get the lightest possible micro-tick.
         if (!isSubmitWithAnswer && !isTreasureReveal) {
-            window.CavesNative?.haptic?.('tap');
+            window.CavesNative?.haptic?.(isNumberDigit ? 'tick' : 'tap');
         }
 
         // Green confirm / primary action buttons get a crisp small click sound
@@ -4995,6 +4997,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function syncMusicThemeForScreen(id) {
+        if (id === 'screen-game') {
+            window.CavesAudio?.setTheme?.(quest && quest.phase === 'house' ? 'house' : 'adventure');
+        } else if (id === 'screen-status') {
+            window.CavesAudio?.setTheme?.(statsHasActiveRun ? 'postrun' : 'menu');
+        } else {
+            window.CavesAudio?.setTheme?.('menu');
+        }
+    }
+
     function showScreen(id) {
         closeActiveModal();
         if (id !== 'screen-status') {
@@ -5008,6 +5020,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         document.getElementById(id).classList.add('active');
+        syncMusicThemeForScreen(id);
         armBackHandler();
         if (id === 'screen-caves' && grandmaster.earned && !grandmaster.seen) {
             openGrandmasterReward();
@@ -6094,7 +6107,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (quest.inputStr.length < 3) {
                 quest.inputStr += val;
                 updateQuestionDisplay();
-                window.CavesAudio?.play?.('tap');
+                window.CavesAudio?.play?.('bubble');
             }
         }
     });
@@ -6165,6 +6178,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         quest.obstacleIndex++;
                         if (quest.obstacleIndex >= quest.obstacles.length) {
                             quest.phase = 'house';
+                            window.CavesAudio?.setTheme?.('house');
                             quest.hitsNeeded = 3;
                             feedback.style.color = 'var(--primary)';
                             feedback.textContent = tStr('walk_house');

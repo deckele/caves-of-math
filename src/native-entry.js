@@ -36,8 +36,23 @@ async function hideSplash() {
 function triggerHaptic(type) {
     if (!isNative() || !hapticsEnabled) return;
     try {
-        if (type === 'tap') {
-            Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
+        if (type === 'tick') {
+            if (platform() === 'android' && window.AndroidMicroHaptics?.tick) {
+                window.AndroidMicroHaptics.tick();
+            } else if (platform() === 'ios') {
+                Haptics.selectionStart()
+                    .then(() => Haptics.selectionChanged())
+                    .then(() => Haptics.selectionEnd())
+                    .catch(() => {});
+            } else {
+                Haptics.vibrate({ duration: 5 }).catch(() => {});
+            }
+        } else if (type === 'tap') {
+            if (platform() === 'android' && window.AndroidMicroHaptics?.tap) {
+                window.AndroidMicroHaptics.tap();
+            } else {
+                Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
+            }
         } else if (type === 'correct') {
             Haptics.impact({ style: ImpactStyle.Medium }).catch(() => {});
         } else if (type === 'wrong') {

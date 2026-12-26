@@ -122,12 +122,21 @@ def run_qa():
             assert "צלילי" in sfx_label and "מוזיקת" in music_label and "רטט" in haptics_label, f"Bad HE labels: {sfx_label}, {music_label}, {haptics_label}"
             page.screenshot(path=str(OUT_DIR / "iphone_03_settings_he.png"))
 
-            # Back to English & caves, launch Cave x2 and solve 1 question
+            # Back to English & caves, verify Stats opened from menu keeps 'menu' theme!
             page.click("#btn-lang-en")
             page.click("#btn-back-from-settings")
             page.wait_for_selector("#screen-caves.active")
+            assert page.evaluate("() => window.CavesAudio.getTheme()") == "menu"
+            page.click("#btn-open-stats")
+            page.wait_for_selector("#screen-status.active")
+            assert page.evaluate("() => window.CavesAudio.getTheme()") == "menu", "Stats from menu must stay on calm menu theme!"
+            page.click("#btn-back-caves")
+            page.wait_for_selector("#screen-caves.active")
+
+            # Launch Cave x2 -> verify 'adventure' theme
             page.locator(".cave-card").nth(1).click()
             page.wait_for_selector("#screen-game.active")
+            assert page.evaluate("() => window.CavesAudio.getTheme()") == "adventure", "Expected upbeat adventure theme during run!"
 
             # Read current question and solve it using the keypad
             page.evaluate("() => { window.__sfxLog = []; window.__hapticLog = []; }")
@@ -142,6 +151,8 @@ def run_qa():
             streak_text = page.locator("#hud-streak").inner_text()
             assert "1" in streak_text, f"Expected streak 1 after correct answer, got: {streak_text}"
             combat_logs = page.evaluate("() => ({ sfx: window.__sfxLog.slice(), haptics: window.__hapticLog.slice() })")
+            assert "bubble" in combat_logs["sfx"], f"Expected mellow bubble SFX on number digits: {combat_logs}"
+            assert "tick" in combat_logs["haptics"], f"Expected micro-tick haptic on number digits: {combat_logs}"
             assert "confirm" in combat_logs["sfx"], f"Expected confirm click on Attack button: {combat_logs}"
             assert "whoosh" in combat_logs["sfx"], f"Expected attack whoosh SFX: {combat_logs}"
             assert "correct" in combat_logs["sfx"], f"Expected correct impact chime SFX: {combat_logs}"
@@ -150,6 +161,16 @@ def run_qa():
             page.click("#btn-open-tip")
             page.wait_for_selector("#modal-tip.active")
             page.click("#btn-tip-close")
+
+            # Abort run -> verify post-run Stats gets 'postrun' theme, and Back to Caves returns to 'menu'
+            page.click("#btn-abort-run")
+            page.wait_for_selector("#modal-abort.active")
+            page.click("#btn-abort-confirm")
+            page.wait_for_selector("#screen-status.active")
+            assert page.evaluate("() => window.CavesAudio.getTheme()") == "postrun", "Expected postrun theme after finishing/aborting a run!"
+            page.click("#btn-back-caves")
+            page.wait_for_selector("#screen-caves.active")
+            assert page.evaluate("() => window.CavesAudio.getTheme()") == "menu", "Expected menu theme when returning to caves!"
 
             # Verify privacy.html and support.html
             page.goto(f"{base_url}/privacy.html", wait_until="networkidle")

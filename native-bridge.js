@@ -11,10 +11,12 @@
     function triggerWebVibrate(type) {
         if (!hapticsEnabled || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
         try {
-            if (type === 'tap') {
-                navigator.vibrate(10);
+            if (type === 'tick') {
+                navigator.vibrate(4);
+            } else if (type === 'tap') {
+                navigator.vibrate(8);
             } else if (type === 'correct') {
-                navigator.vibrate(18);
+                navigator.vibrate(16);
             } else if (type === 'wrong') {
                 navigator.vibrate([18, 35, 18]);
             } else if (type === 'victory' || type === 'chest') {
